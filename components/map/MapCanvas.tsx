@@ -15,7 +15,7 @@ import { EmbedControls } from "./EmbedControls";
 import { FullMapControls } from "./FullMapControls";
 import { KeyboardPins } from "./KeyboardPins";
 import { InterestFilterButton, InterestFilterPanel } from "./InterestFilter";
-import { MapHeader } from "./MapHeader";
+import { MapHeader, type MapHeading } from "./MapHeader";
 import { PinCard } from "./PinCard";
 import type { Viewer } from "./PinContact";
 import { SELECTED_LAYER_ID, selectionFilter } from "./pin-layers";
@@ -39,8 +39,17 @@ function useSelectionLayer(map: MapLibreMap | null, layersReady: boolean, select
   }, [map, layersReady, selected]);
 }
 
-/** `full` is the page at /map; `embed` is the frame the website shows, with no way to edit. */
-export type MapVariant = { kind: "full"; signIn: SignInControl } | { kind: "embed" };
+/**
+ * `full` is the page at /counts/map; `embed` is the map with no way to edit.
+ * The embed is either a page of its own for an iframe, or `inPage`: set
+ * straight into a page of the website, which already has its own heading.
+ */
+export type MapVariant = { kind: "full"; signIn: SignInControl } | { kind: "embed"; inPage?: boolean };
+
+function headingFor(variant: MapVariant): MapHeading {
+  if (variant.kind === "full") return "shown";
+  return variant.inPage ? "none" : "hidden";
+}
 
 type Props = { anchors: AnchorPlace[]; shown: Shown; session: Session; variant: MapVariant };
 
@@ -119,7 +128,7 @@ export default function MapCanvas({ anchors, shown, session, variant }: Props) {
   return (
     <div className="absolute inset-0 bg-bg-page">
       <div ref={container} className="h-full w-full" />
-      <MapHeader titled={!isEmbed} count={count} visible={shown.people ? visible : null} error={error} ready={layersReady}>
+      <MapHeader heading={headingFor(variant)} count={count} visible={shown.people ? visible : null} error={error} ready={layersReady}>
         <InterestFilterButton selected={filter.selected} onClear={filter.clear} onOpen={openFilter} />
       </MapHeader>
       {filter.open ? (

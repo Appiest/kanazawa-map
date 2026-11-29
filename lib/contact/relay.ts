@@ -1,7 +1,7 @@
 import { SITE } from "@/lib/content";
 import { notifyModerators } from "@/lib/email/moderators";
 import { emailIsConfigured, sendEmail } from "@/lib/email/send";
-import { appUrl } from "@/lib/paths";
+import { countsUrl } from "@/lib/paths";
 import { assertNoDatabaseError, RequestFailure } from "@/lib/server/failure";
 import { serviceClient } from "@/lib/supabase/server";
 
@@ -49,7 +49,7 @@ function messageText(claim: Claim, message: string): string {
     "",
     `Reply to this email to answer ${claim.sender_name}. Your address stays private unless you do.`,
     "",
-    `You got this because your pin is on the map at ${appUrl("/map")}. Take your pin off to stop messages.`,
+    `You got this because your pin is on the map at ${countsUrl("/map")}. Take your pin off to stop messages.`,
   ].join("\n");
 }
 

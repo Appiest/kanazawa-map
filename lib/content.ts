@@ -5,11 +5,8 @@
  * app/theme.css under "Brand".
  */
 export const SITE = {
-  /** The website this map is served inside, at /counts. */
-  host: {
-    name: "Nikkei Counts",
-    href: process.env.NEXT_PUBLIC_HOST_URL ?? null,
-  },
+  /** The band around the map names it and leads back to the website's home page. */
+  host: { name: "Nikkei Counts", href: "/" },
   sponsor: "Nikkei Nexus",
   tagline: "Find Asian Americans near you, and let them find you.",
   privacy:

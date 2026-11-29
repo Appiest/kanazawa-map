@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { APP_NAME } from "@/lib/config";
 import { emailIsConfigured, sendEmail } from "@/lib/email/send";
-import { appUrl } from "@/lib/paths";
+import { countsUrl } from "@/lib/paths";
 import { serviceClient } from "@/lib/supabase/server";
 
 /** Near enough to walk or drive to without thinking about it. */
@@ -64,7 +64,7 @@ function digestBody(name: string, newcomers: PinRow[]): string {
     "",
     `${count} added themselves near you since you last heard from us, in ${where}.`,
     "",
-    `Have a look: ${appUrl("/map")}`,
+    `Have a look: ${countsUrl("/map")}`,
     "",
     "If you would rather not get these, take your pin off the map and they stop.",
   ].join("\n");

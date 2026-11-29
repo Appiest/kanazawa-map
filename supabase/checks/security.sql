@@ -777,4 +777,104 @@ select
 
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Website sign-ups. Nobody but the server may add one or read them.
+-- ---------------------------------------------------------------------------
+set local role anon;
+
+select
+  checks.expect_state (
+    'a visitor cannot record a website sign-up directly',
+    $$select public.record_site_signup('stay_in_touch', 'A', 'B', 'a@example.org')$$,
+    '42501'
+  );
+
+select
+  checks.expect_state (
+    'a visitor cannot read website sign-ups',
+    $$select count(*) from private.site_signups$$,
+    '42501'
+  );
+
+reset role;
+
+set local role authenticated;
+
+select
+  checks.expect_state (
+    'a member cannot record a website sign-up directly',
+    $$select public.record_site_signup('stay_in_touch', 'A', 'B', 'a@example.org')$$,
+    '42501'
+  );
+
+select
+  checks.expect_state (
+    'a member cannot read website sign-ups',
+    $$select count(*) from private.site_signups$$,
+    '42501'
+  );
+
+reset role;
+
+set local role service_role;
+
+select
+  public.record_site_signup (
+    'get_involved',
+    'Check',
+    'Person',
+    'signup@example.org',
+    'Los Angeles, CA',
+    '{mentoring}',
+    'Hello',
+    true
+  );
+
+select
+  public.record_site_signup ('get_involved', 'Check', 'Person', 'SIGNUP@example.org', null, '{other}', null, false);
+
+select
+  checks.expect_state (
+    'a program area nobody offers is refused',
+    $$select public.record_site_signup('get_involved', 'A', 'B', 'x@example.org', null, '{world_tour}')$$,
+    '23514'
+  );
+
+select
+  checks.expect_state (
+    'a sign-up address with no @ is refused',
+    $$select public.record_site_signup('stay_in_touch', 'A', 'B', 'not-an-address')$$,
+    '23514'
+  );
+
+reset role;
+
+select
+  checks.expect_equal (
+    'signing up twice keeps one row per person and form',
+    (
+      select
+        count(*)::text
+      from
+        private.site_signups
+      where
+        lower(email) = 'signup@example.org'
+    ),
+    '1'
+  );
+
+select
+  checks.expect_equal (
+    'the second website sign-up replaces the first',
+    (
+      select
+        program_areas::text
+      from
+        private.site_signups
+      where
+        lower(email) = 'signup@example.org'
+    ),
+    '{other}'
+  );
+
 rollback;

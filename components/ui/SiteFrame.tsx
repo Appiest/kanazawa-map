@@ -15,9 +15,8 @@ const FIT = {
   page: { outer: "min-h-dvh", inner: "flex-1" },
 } as const;
 
-/** Back to the website this map lives inside, when its address is configured. */
+/** Back to the website this map lives inside. */
 function BackToHost() {
-  if (!SITE.host.href) return null;
   return (
     <a
       href={SITE.host.href}

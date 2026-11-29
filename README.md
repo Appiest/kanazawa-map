@@ -1,17 +1,15 @@
-# Nikkei Counts
+# Nikkei Nexus
 
-A community map for Nikkei Nexus. People put a tag on their city or region,
-say how they are connected to Japan, and can be reached by other members
-without anybody's email address ever being shown.
-
-The app runs on its own Vercel project and is served from the Nikkei Nexus
-website at `/counts`.
+The Nikkei Nexus website and its community map, Nikkei Counts, in one Next.js
+app. The website is at `/`. The map is at `/counts/map`: people put a tag on
+their city or region, say how they are connected to Japan, and can be reached
+by other members without anybody's email address ever being shown.
 
 ## Running it
 
 ```sh
 npm install
-npm run dev        # http://localhost:3000/counts/map
+npm run dev        # http://localhost:3000 and http://localhost:3000/counts/map
 ```
 
 Without Supabase variables the map runs on `data/seed-pins.json` (invented
@@ -31,51 +29,53 @@ npm run check:db   # migrations + security checks on an in-process Postgres
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel | Anon key. It can only read `public.map_pins` and call the member functions. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel, server only | Used for the message relay, moderator emails, sign-in bans and the digest. |
-| `NEXT_PUBLIC_HOST_URL` | Vercel | The website, e.g. `https://www.nikkeinexus.org`. Used for the back link, email links, Open Graph URLs and the embed's `frame-ancestors`. |
+| `NEXT_PUBLIC_HOST_URL` | Vercel | The public address, e.g. `https://www.nikkeinexus.org`. Used for email links, Open Graph URLs and the embed's `frame-ancestors`. |
 | `NEXT_PUBLIC_TILE_URL` | Vercel | Production PMTiles archive. Unset in development. |
 | `RESEND_API_KEY` | Vercel | Sends messages, moderator alerts and the digest. |
 | `DIGEST_FROM` | Vercel | The no-reply sender for all mail, e.g. `Nikkei Counts <no-reply@nikkeinexus.org>`. |
 | `CRON_SECRET` | Vercel | Vercel Cron sends it as `Authorization: Bearer …` to `/counts/api/digest`. `DIGEST_SECRET` still works as a fallback. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Vercel | Shows a Cloudflare Turnstile check on the sign-in form. The matching secret key goes in Supabase, not here. |
+| `SIGNUP_NOTIFY_TO` | Vercel | Where to email a note when somebody fills in "Get involved" or "Stay in touch", e.g. `hello@nikkeinexus.org`. The sign-up is stored either way. |
 
-## The /counts contract
+## Pages
 
-`next.config.ts` sets `basePath: "/counts"` (from `lib/paths.ts`). Every page,
-asset and API route lives under it.
-
-On the website (also Next.js), forward the whole prefix:
-
-```js
-// next.config.js on the website
-async rewrites() {
-  return [
-    { source: "/counts", destination: `${process.env.COUNTS_ORIGIN}/counts` },
-    { source: "/counts/:path*", destination: `${process.env.COUNTS_ORIGIN}/counts/:path*` },
-  ];
-}
-```
-
-Link to it with a plain `<a>`, not `next/link`; it is a different zone.
+Website pages live in `app/(site)` and share the navy header and footer. Map
+pages and every API route of the map live in `app/(map)/counts`. The `/counts`
+prefix is set once, in `lib/paths.ts`.
 
 | Path | What it is |
 | --- | --- |
-| `/counts` | Redirects to `/counts/map`. |
+| `/` | Home: the vision, "Why now?", the live map and the "Get involved" form. |
+| `/programs` | The three programs and the featured series. |
+| `/about` | The founding board. |
+| `/faq` | Frequently asked questions. |
+| `/support-us` | The "Stay in touch" form. |
+| `/immigrantinfluencer` | The My Immigrant Influencer series and its videos. |
+| `/counts` | What Nikkei Counts is, with the live map set into the page. |
 | `/counts/map` | The full map. Anyone can look; signing in adds yourself, messaging and gatherings. |
 | `/counts/map?signin=1` | Opens the sign-in panel on arrival. |
 | `/counts/map?signin=1&next=/some/page` | After the email link is opened, sends the person on to `/some/page` (same-origin paths only). |
-| `/counts/embed` | The map alone, for an iframe. Cooperative gestures, a "Sign in" action and an "Open the full map" link that act on the top window. |
-| `/counts/api/stats` | `{ "people": number }`, cached for 5 minutes. For the website's counter block. |
+| `/counts/embed` | The map alone, for an iframe on another page. |
+| `/counts/moderate` | The moderators' queue. |
+| `/counts/api/stats` | `{ "people": number }`, cached for 5 minutes. |
+| `/api/signups` | Receives the website's two forms. |
 
-Embedding:
+`next.config.ts` redirects the addresses the earlier Wix website gave out
+(`/blank-1`, `/blank`, `/blog`, `/groups`) to the page that replaced each one.
+
+The website's words are in `lib/site`, one file per page. Its photos are in
+`assets/site`, and the four series videos are in `public/media/influencer`.
+
+To show the map on a page of the website, render `LiveMap` from
+`components/site/counts/LiveMap.tsx`. It loads the map only when the page
+scrolls near it. To show the map on some other site, use an iframe:
 
 ```html
-<iframe src="/counts/embed" title="Nikkei Counts map" loading="lazy" style="width:100%;height:480px;border:0"></iframe>
+<iframe src="https://www.nikkeinexus.org/counts/embed" title="Nikkei Counts map" loading="lazy" style="width:100%;height:480px;border:0"></iframe>
 ```
 
-If you add a `sandbox` attribute, it needs `allow-scripts allow-same-origin
-allow-top-navigation-by-user-activation`. The embed must be served from the
-same origin as the website (through the rewrite above) so sign-in is shared;
-it notices a sign-in in another tab through the `storage` event.
+Only `NEXT_PUBLIC_HOST_URL` may frame it. If you add a `sandbox` attribute, it
+needs `allow-scripts allow-same-origin allow-top-navigation-by-user-activation`.
 
 ## Database
 
@@ -94,6 +94,12 @@ is the security model:
 - Email addresses live only in `auth.users`. Messages go through the server,
   which records who wrote to whom in `private.contact_messages`. Message text
   is not stored.
+
+`0007_website_signups.sql` stores the website's two forms in
+`private.site_signups`. Only the server can add a row, through
+`public.record_site_signup`, which keeps one row per person and form and stops
+at 500 new rows a day. Read them in the Supabase table editor (schema
+`private`).
 
 `supabase/checks/security.sql` proves each of these. `npm run check:db` runs
 it on PGlite; against a local Supabase stack run
