@@ -877,4 +877,18 @@ select
     '{other}'
   );
 
+select
+  checks.expect_equal (
+    'website sign-ups have row level security switched on',
+    (
+      select
+        relrowsecurity::text
+      from
+        pg_class
+      where
+        oid = 'private.site_signups'::regclass
+    ),
+    'true'
+  );
+
 rollback;

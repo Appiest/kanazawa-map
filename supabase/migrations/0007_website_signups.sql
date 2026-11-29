@@ -35,6 +35,11 @@ from
   anon,
   authenticated;
 
+-- No policy is defined, so nothing reaches these rows through the API even if
+-- the private schema were one day exposed. The function below still can,
+-- because it runs as the table's owner.
+alter table private.site_signups enable row level security;
+
 -- The form is open to anybody, so the day's new rows are capped. The count and
 -- the insert happen behind one lock, so a burst of requests cannot slip past
 -- the limit together.
