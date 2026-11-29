@@ -1,5 +1,5 @@
 import { layersWithCustomTheme } from "protomaps-themes-base";
-import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, FilterSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { BASEMAP_SOURCE_ID, GLYPHS_URL, TILE_URL } from "@/lib/config";
 import { paperTheme } from "./paper-theme";
 import { hexOf } from "./palette";
@@ -18,10 +18,96 @@ function withoutUppercase(layer: LayerSpecification): LayerSpecification {
   return { ...layer, layout };
 }
 
+const fadeIn = (from: number, to: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], from, 0, to, 1];
+
+/**
+ * Seen from far out, every highway in the country draws at once and the land
+ * turns into a web. Roads wait until the view is close enough to follow one.
+ */
+const ROAD_ARRIVAL: [RegExp, { from: number; to: number }][] = [
+  [/^roads(_bridges|_tunnels)?_highway/, { from: 5.5, to: 7.5 }],
+  [/^roads(_bridges|_tunnels)?_major/, { from: 7.5, to: 9.5 }],
+  [/^roads_rail$/, { from: 8.5, to: 10 }],
+];
+
+function arrivingLate(layer: LayerSpecification): LayerSpecification {
+  const arrival = ROAD_ARRIVAL.find(([pattern]) => pattern.test(layer.id))?.[1];
+  if (layer.type !== "line" || !arrival) return layer;
+  return { ...layer, minzoom: Math.max(layer.minzoom ?? 0, arrival.from), paint: { ...layer.paint, "line-opacity": fadeIn(arrival.from, arrival.to) } };
+}
+
+/** A country border is a firm dashed rule; a state line is a row of fine dots that never fights a coast or a road. */
+const BORDER_PAINT: Record<string, LayerSpecification["paint"]> = {
+  boundaries_country: { "line-color": hexOf("ink", 600), "line-width": 1.1, "line-dasharray": [5, 2] },
+  boundaries: { "line-color": hexOf("ink", 500), "line-width": 0.9, "line-opacity": 0.7, "line-dasharray": [0.6, 2.4] },
+};
+
+/** Counties and city limits are left out: they run into the sea and across the pins, and nobody finds a person by them. */
+const STATE_LINES_ONLY: FilterSpecification = ["all", [">", "kind_detail", 2], ["<=", "kind_detail", 4]];
+
+function withBorderWeight(layer: LayerSpecification): LayerSpecification {
+  const paint = BORDER_PAINT[layer.id];
+  if (layer.type !== "line" || !paint) return layer;
+  const filter = layer.id === "boundaries" ? STATE_LINES_ONLY : layer.filter;
+  return { ...layer, filter, layout: { ...layer.layout, "line-cap": "round" }, paint } as LayerSpecification;
+}
+
+/** Labels sit in a soft pool of paper, so a line running under a name never touches it. */
+function withSoftHalo(layer: LayerSpecification): LayerSpecification {
+  if (layer.type !== "symbol") return layer;
+  return { ...layer, paint: { ...layer.paint, "text-halo-width": 1.6, "text-halo-blur": 0.6 } };
+}
+
+/**
+ * The shore the way a printed chart draws it: a firm line on the coast, and
+ * the water beside it a shade deeper, fading out toward open sea. The deeper
+ * band is one wide, soft line set off to the water side, so a ragged coast
+ * shades evenly where separate stepped lines would pile into a smudge.
+ */
+const SHALLOWS = { width: 16, blur: 13, opacity: 0.24 };
+/** Polygon rings in the tiles run clockwise on screen, so a negative offset lands on the water side of the shore. */
+const TOWARD_WATER = -1;
+
+function shoreLayers(): LayerSpecification[] {
+  const filter: FilterSpecification = ["==", "$type", "Polygon"];
+  const water = { source: BASEMAP_SOURCE_ID, "source-layer": "water", filter };
+  return [
+    {
+      ...water,
+      id: "water_shallows",
+      type: "line",
+      layout: { "line-join": "round" },
+      paint: {
+        "line-color": hexOf("water", 500),
+        "line-width": SHALLOWS.width,
+        "line-blur": SHALLOWS.blur,
+        "line-opacity": SHALLOWS.opacity,
+        "line-offset": (TOWARD_WATER * SHALLOWS.width) / 2,
+      },
+    },
+    {
+      ...water,
+      id: "water_shore",
+      type: "line",
+      layout: { "line-join": "round" },
+      paint: { "line-color": hexOf("water", 600), "line-width": 0.9, "line-opacity": 0.55 },
+    },
+  ];
+}
+
+/** The shore is drawn straight after the water it outlines, under every road and bridge. */
+function withShore(layers: LayerSpecification[]): LayerSpecification[] {
+  const water = layers.findIndex((layer) => layer.id === "water");
+  return [...layers.slice(0, water + 1), ...shoreLayers(), ...layers.slice(water + 1)];
+}
+
 export function buildMapStyle(): StyleSpecification {
   const basemapLayers = layersWithCustomTheme(BASEMAP_SOURCE_ID, paperTheme, "en")
     .filter((layer) => !SUPPRESSED_LAYERS.has(layer.id))
-    .map(withoutUppercase);
+    .map(withoutUppercase)
+    .map(arrivingLate)
+    .map(withBorderWeight)
+    .map(withSoftHalo);
 
   return {
     version: 8,
@@ -35,8 +121,8 @@ export function buildMapStyle(): StyleSpecification {
       },
     },
     layers: [
-      { id: "land", type: "background", paint: { "background-color": hexOf("paper", 100) } },
-      ...basemapLayers,
+      { id: "land", type: "background", paint: { "background-color": hexOf("land", 100) } },
+      ...withShore(basemapLayers),
     ],
   };
 }

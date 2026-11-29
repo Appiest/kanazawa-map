@@ -13,7 +13,7 @@ export type Variant =
   | "onFrameIcon";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-control font-medium " +
+  "inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap " +
   "transition-[background-color,color,scale,box-shadow] duration-150 ease-press " +
   "active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40";
 

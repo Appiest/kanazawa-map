@@ -23,7 +23,7 @@ export function SocialLinks({ className = "" }: { className?: string }) {
               aria-label={`${ORGANIZATION} on ${name}`}
               className="flex size-10 items-center justify-center rounded-control text-frame-text-muted transition-colors duration-150 ease-press hover:bg-frame-raised hover:text-frame-text"
             >
-              <Glyph size={20} aria-hidden />
+              <Glyph size={20} weight="bold" aria-hidden />
             </a>
           </li>
         );

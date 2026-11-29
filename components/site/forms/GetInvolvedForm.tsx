@@ -49,7 +49,7 @@ export function GetInvolvedForm() {
 
   if (state.status === "sent") {
     return (
-      <FormSheet>
+      <FormSheet hung>
         <SentNotice firstName={text.firstName} email={text.email} />
       </FormSheet>
     );
@@ -62,7 +62,7 @@ export function GetInvolvedForm() {
   };
 
   return (
-    <FormSheet>
+    <FormSheet hung>
       <form className="space-y-5" onSubmit={submit}>
         <PersonFields text={text} change={change} />
         <Field

@@ -10,11 +10,12 @@ const PLANTED = [
 
 /**
  * A line of ground with tags pushed into it, the way pins gather on the map.
- * It closes a page: everything above it stands on this line.
+ * It closes a page: the tags stand in the section above, on the line where
+ * the footer begins.
  */
 export function TagRow({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative h-9 border-b border-frame-line ${className}`} aria-hidden>
+    <div className={`ground relative h-10 ${className}`} aria-hidden>
       {PLANTED.map((tag) => (
         <span key={tag.at} className="absolute bottom-0 -translate-x-1/2" style={{ left: `${tag.at}%` }}>
           <TagMark height={tag.height} />

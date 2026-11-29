@@ -1,44 +1,36 @@
 import type { ProverbFigure as FigureName } from "@/lib/site/programs";
 
-const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+/** Every drawing starts at the left edge of its box, so it lines up with the words set under it. */
+const BOX = 160;
 
 /** Ten arrows, each easy to snap, held as one bundle by a cord around the middle. */
 function Arrows() {
-  const shafts = Array.from({ length: 10 }, (_, index) => (index - 4.5) * 8);
+  const shafts = Array.from({ length: 10 }, (_, index) => index - 4.5);
   return (
     <>
       {shafts.map((lean) => {
-        const top = 80 + lean * 1.7;
-        const foot = 80 + lean * 1.5;
+        const top = 80 + lean * 16.6;
+        const foot = 80 + lean * 14.5;
         return (
           <g key={lean}>
-            <path d={`M${top} 10L${80 + lean * 0.5} 80L${foot} 150`} {...STROKE} />
-            <path d={`M${top - 4} 19L${top} 10L${top + 4} 19`} {...STROKE} />
-            <path d={`M${foot - 4} 142L${foot} 150L${foot + 4} 142`} {...STROKE} />
+            <path className="drawn" d={`M${top} 12L${80 + lean * 4.6} 80L${foot} 150`} />
+            <path className="drawn" d={`M${top - 5} 24L${top} 12L${top + 5} 24`} />
           </g>
         );
       })}
-      <path d="M56 75Q80 69 104 75M56 85Q80 91 104 85" {...STROKE} strokeWidth={3} />
+      <path className="drawn" d="M52 72Q80 64 108 72M52 88Q80 96 108 88" />
     </>
   );
 }
 
 /** A river in section: the surface moves, and each line below it lies flatter than the one above. */
 function River() {
-  const layers = [0, 1, 2, 3, 4, 5];
   return (
     <>
-      {layers.map((depth) => {
-        const y = 22 + depth * 23;
-        const swell = 13 - depth * 2.5;
-        return (
-          <path
-            key={depth}
-            d={`M6 ${y}Q31 ${y - swell} 55 ${y}T104 ${y}T154 ${y}`}
-            {...STROKE}
-            strokeWidth={1 + depth * 0.45}
-          />
-        );
+      {[0, 1, 2, 3, 4].map((depth) => {
+        const y = 26 + depth * 28;
+        const swell = 15 - depth * 3.6;
+        return <path key={depth} className="drawn" d={`M3 ${y}Q29 ${y - swell} 54 ${y}T106 ${y}T157 ${y}`} />;
       })}
     </>
   );
@@ -46,14 +38,14 @@ function River() {
 
 /** A field of small days of study, and above them the one day with a teacher, larger than all of them. */
 function Teacher() {
-  const days = Array.from({ length: 77 }, (_, index) => ({ column: index % 11, row: Math.floor(index / 11) }));
+  const days = Array.from({ length: 54 }, (_, index) => ({ column: index % 9, row: Math.floor(index / 9) }));
   return (
     <>
       {days.map((day) => (
-        <circle key={`${day.column}-${day.row}`} cx={10 + day.column * 14} cy={80 + day.row * 12} r={1.8} fill="currentColor" />
+        <circle key={`${day.column}-${day.row}`} cx={5 + day.column * 18} cy={76 + day.row * 15.5} r={3.2} fill="currentColor" />
       ))}
-      <circle cx={112} cy={36} r={30} {...STROKE} />
-      <circle cx={112} cy={36} r={4} fill="currentColor" />
+      <circle className="drawn" cx={122} cy={34} r={30} />
+      <circle cx={122} cy={34} r={6} fill="currentColor" />
     </>
   );
 }
@@ -64,7 +56,7 @@ const FIGURES: Record<FigureName, () => React.JSX.Element> = { arrows: Arrows, r
 export function ProverbFigure({ name, className = "" }: { name: FigureName; className?: string }) {
   const Drawing = FIGURES[name];
   return (
-    <svg viewBox="0 0 160 160" className={className} aria-hidden>
+    <svg viewBox={`0 0 ${BOX} ${BOX}`} className={className} aria-hidden>
       <Drawing />
     </svg>
   );

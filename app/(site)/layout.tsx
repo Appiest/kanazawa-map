@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div data-site className="flex min-h-dvh flex-col bg-frame text-frame-text">
+    <div data-site className="flex min-h-dvh flex-col bg-frame font-site text-frame-text">
       <SiteHeader />
       <main id="content" className="flex-1">
         {children}

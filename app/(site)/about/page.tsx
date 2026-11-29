@@ -22,8 +22,8 @@ export default function BoardPage() {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </PageHeader>
-      <section className="site-section pt-14">
-        <RevealList className="site-container grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <section className="site-section overflow-x-clip pt-14">
+        <RevealList className="site-container grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {BOARD.map((member) => (
             <MemberCard key={member.name} member={member} />
           ))}

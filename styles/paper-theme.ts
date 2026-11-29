@@ -7,11 +7,12 @@ const water = (step: Step) => hexOf("water", step);
 const land = (step: Step) => hexOf("land", step);
 const sage = (step: Step) => hexOf("sage", step);
 const sand = (step: Step) => hexOf("sand", step);
+const ink = (step: Step) => hexOf("ink", step);
 
 const LAND = land(100);
 const HALO = land(100);
-const LABEL = paper(650);
-const LABEL_STRONG = paper(800);
+const LABEL = ink(700);
+const LABEL_STRONG = ink(900);
 
 /* Natural features carry hue rather than saturation: enough for the land to
    look like land, never enough to compete with a pin. Park sage sits 27
@@ -88,9 +89,9 @@ export const paperTheme: Theme = {
   bridges_highway_casing: LAND,
 
   railway: paper(300),
-  boundaries: paper(400),
+  boundaries: ink(500),
 
-  roads_label_minor: paper(600),
+  roads_label_minor: ink(600),
   roads_label_minor_halo: HALO,
   roads_label_major: LABEL,
   roads_label_major_halo: HALO,
@@ -102,11 +103,23 @@ export const paperTheme: Theme = {
   subplace_label_halo: HALO,
   city_label: LABEL_STRONG,
   city_label_halo: HALO,
-  state_label: paper(600),
+  state_label: ink(600),
   state_label_halo: HALO,
-  country_label: paper(700),
-  address_label: paper(600),
+  country_label: ink(700),
+  address_label: ink(600),
   address_label_halo: HALO,
+
+  /* Seen from far out, where the country is one sheet: forest, desert and
+     plain each get a breath of colour, and all of it is gone by zoom 7. */
+  landcover: {
+    barren: land(200),
+    farmland: land(100),
+    forest: sage(200),
+    glacier: land(50),
+    grassland: sage(100),
+    scrub: sage(100),
+    urban_area: land(200),
+  },
 
   regular: "Archivo Regular",
   bold: "Archivo Medium",

@@ -17,7 +17,7 @@ function NavItem({ item, current }: { item: Item; current: boolean }) {
       <Link
         href={item.href}
         aria-current={current ? "page" : undefined}
-        className={`flex h-10 items-center gap-2 rounded-control px-3 text-base transition-colors duration-150 ease-press hover:bg-frame-raised ${
+        className={`flex h-10 items-center gap-2 rounded-control px-3 text-base whitespace-nowrap transition-colors duration-150 ease-press hover:bg-frame-raised ${
           current ? "font-medium text-frame-text" : "text-frame-text-muted hover:text-frame-text"
         }`}
       >

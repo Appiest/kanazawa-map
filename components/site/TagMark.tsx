@@ -4,8 +4,9 @@ type Props = { height?: number; className?: string };
 
 /**
  * The plant tag from the map in one color, with a real hole punched through
- * it. The website uses it wherever something is marked or rooted: the current
- * page, a list item, a person counted.
+ * it and a stake thick enough to hold its own beside the website's heavier
+ * lines. The website uses it wherever something is marked or rooted: the
+ * current page, a list item, a person counted.
  */
 export function TagMark({ height = 22, className = "" }: Props) {
   return (
