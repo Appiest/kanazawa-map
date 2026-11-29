@@ -1,24 +1,24 @@
 /**
- * Where this app lives. next.config.ts reads BASE_PATH too, so every page,
- * asset and API route moves together when it changes.
+ * Where the map lives inside the website. The folders under app/(map)/counts
+ * and the cron path in vercel.json use the same prefix, so they move together.
  */
-export const BASE_PATH = "/counts";
+export const COUNTS_PATH = "/counts";
 
-/** A path inside this app, for anything Next does not prefix by itself. */
-export function withBasePath(path: string): string {
-  return `${BASE_PATH}${path}`;
+/** A page of the map, such as "/map" or "/moderate". */
+export function countsPath(path: string): string {
+  return `${COUNTS_PATH}${path}`;
 }
 
 export function apiPath(path: string): string {
-  return withBasePath(`/api${path}`);
+  return countsPath(`/api${path}`);
 }
 
-function publicOrigin(): string {
+export function publicOrigin(): string {
   const origin = process.env.NEXT_PUBLIC_HOST_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
   return origin.replace(/\/+$/, "");
 }
 
-/** A full link to a page of this app, for emails. */
-export function appUrl(path: string): string {
-  return `${publicOrigin()}${withBasePath(path)}`;
+/** A full link to a page of the map, for emails. */
+export function countsUrl(path: string): string {
+  return `${publicOrigin()}${countsPath(path)}`;
 }

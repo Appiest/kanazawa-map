@@ -1,5 +1,5 @@
 import { serviceClient } from "@/lib/supabase/server";
-import { appUrl } from "@/lib/paths";
+import { countsUrl } from "@/lib/paths";
 import { sendEmail } from "./send";
 
 async function moderatorAddresses(): Promise<string[]> {
@@ -25,6 +25,6 @@ export async function notifyModerators(subject: string, lines: string[]): Promis
   await sendEmail({
     to,
     subject,
-    text: [...lines, "", `Open the queue: ${appUrl("/moderate")}`].join("\n"),
+    text: [...lines, "", `Open the queue: ${countsUrl("/moderate")}`].join("\n"),
   });
 }

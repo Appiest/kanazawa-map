@@ -34,6 +34,7 @@ const DATABASE_REASONS: Record<string, { status: number; message: string }> = {
   gathering_time: { status: 400, message: "Pick a time in the next 60 days." },
   exact_location_refused: { status: 400, message: "Pins go on a city or region, never an exact spot." },
   invalid_input: { status: 400, message: "Check the details and try again." },
+  signups_paused: { status: 429, message: "A lot of people signed up today. Try again tomorrow, or email us." },
 };
 
 const INVALID_VALUE_CODES = new Set(["23514", "22001", "22P02", "23502"]);

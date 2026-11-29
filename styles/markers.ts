@@ -32,6 +32,9 @@ const STAKE = "M9.25 10h1.5v16h-1.5z";
 const TAG = roundedRect(2, 0, 16, 11, 2);
 const HOLE = circle(10, 5.5, 1.6);
 
+/** The person tag as bare shapes, for drawing the motif in one color on the website. */
+export const TAG_OUTLINE = { width: 20, height: 26, stake: STAKE, face: TAG, hole: HOLE } as const;
+
 function tag(face: string, stake: string, hole: string): MarkerShape {
   return {
     width: 20,

@@ -4,14 +4,20 @@ import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/config";
 import { SITE } from "@/lib/content";
 
+/**
+ * `shown` on the full map. `hidden` in the iframe page, which still needs a
+ * heading for a screen reader. `none` inside a page of the website, where the
+ * page around the map already has one.
+ */
+export type MapHeading = "shown" | "hidden" | "none";
+
 type Props = {
   children?: ReactNode;
   count: number | null;
   visible: number | null;
   error: string | null;
   ready: boolean;
-  /** False inside the website's frame, where the page around it already names the map. */
-  titled?: boolean;
+  heading: MapHeading;
 };
 
 const QUIET = "text-text-secondary";
@@ -30,6 +36,17 @@ function statusMessage({ count, visible, error, ready }: Props): { text: string;
   return null;
 }
 
+function Heading({ mode }: { mode: MapHeading }) {
+  if (mode === "none") return null;
+  if (mode === "hidden") return <h1 className="sr-only">{APP_NAME}</h1>;
+  return (
+    <>
+      <h1 className="text-lg font-semibold text-text-primary">{APP_NAME}</h1>
+      <p className="mt-0.5 text-sm leading-snug text-text-secondary">{SITE.tagline}</p>
+    </>
+  );
+}
+
 /**
  * Sits on the paper rather than on a card, the way a title sits on a printed
  * map. It is the only thing telling a first-time visitor what this is, so it
@@ -40,14 +57,7 @@ export function MapHeader(props: Props) {
 
   return (
     <header className="pointer-events-none absolute top-4 left-4 z-10 max-w-[min(19rem,calc(100vw-7rem))] sm:top-6 sm:left-6">
-      {props.titled === false ? (
-        <h1 className="sr-only">{APP_NAME}</h1>
-      ) : (
-        <>
-          <h1 className="text-lg font-semibold text-text-primary">{APP_NAME}</h1>
-          <p className="mt-0.5 text-sm leading-snug text-text-secondary">{SITE.tagline}</p>
-        </>
-      )}
+      <Heading mode={props.heading} />
       {/* The region stays in the document so a later message is announced.
           Swapping the element in and out can leave a screen reader silent. */}
       <p role="status" className={`mt-2 text-sm leading-snug ${status ? status.tone : ""}`}>

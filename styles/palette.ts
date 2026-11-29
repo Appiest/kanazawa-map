@@ -89,8 +89,15 @@ const RAMPS = {
   paper: { hue: 87.6, maxChroma: 0.016, steps: [50, 100, 200, 300, 400, 500, 600, 650, 700, 800, 900, 950] },
   green: { hue: 152, maxChroma: 0.145, steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] },
   clay: { hue: 35, maxChroma: 0.145, steps: [500, 700] },
-  /** The host site's color. Change the hue here to re-skin the frame. */
-  brand: { hue: 295, maxChroma: 0.19, steps: [900] },
+  /**
+   * The website's navy, measured from the Nikkei Nexus brand color #1c2951.
+   * The band around the map uses the same step, so the two read as one place.
+   */
+  brand: { hue: 268, maxChroma: 0.121, steps: [800, 900, 950] },
+  /** The brand gold, measured from #947d47. The calm accent on the website. */
+  gold: { hue: 87, maxChroma: 0.085, steps: [300, 400, 600, 700] },
+  /** The brand's bright orange, measured from #ffaa3e. Used as light: a highlighted word or a glow, never a fill. */
+  amber: { hue: 67, maxChroma: 0.2, steps: [400] },
 
   land: { hue: 82, maxChroma: 0.059, steps: [50, 100, 200, 300, 400, 500] },
   water: { hue: 232, maxChroma: 0.1, steps: [100, 200, 300, 400, 500, 700] },

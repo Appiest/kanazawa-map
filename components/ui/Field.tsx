@@ -8,6 +8,8 @@ type Props = {
   onChange: (value: string) => void;
   placeholder?: string;
   hint?: string;
+  /** What to change, shown under the field and read out with it. */
+  error?: string;
   maxLength?: number;
   multiline?: boolean;
   autoFocus?: boolean;
@@ -15,6 +17,7 @@ type Props = {
   type?: "text" | "email" | "url";
   inputMode?: "text" | "email" | "url";
   autoComplete?: string;
+  rows?: number;
 };
 
 /**
@@ -26,48 +29,65 @@ const CONTROL =
   "text-text-primary placeholder:text-text-disabled transition-[border-color] duration-150 " +
   "focus:border-paper-600 focus:outline-none";
 
-export function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-  hint,
-  maxLength,
-  multiline = false,
-  autoFocus = false,
-  required = false,
-  type = "text",
-  inputMode,
-  autoComplete,
-}: Props) {
-  const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
+/** The ids of whatever notes sit under the field, so a screen reader reads them with it. */
+function describedBy(...ids: (string | undefined)[]): string | undefined {
+  const present = ids.filter(Boolean);
+  return present.length > 0 ? present.join(" ") : undefined;
+}
+
+function Note({ id, tone, children }: { id?: string; tone: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <p id={id} className={`text-sm ${tone}`}>
+      {children}
+    </p>
+  );
+}
+
+type ControlProps = Props & { id: string; notes?: string };
+
+function Control({ id, notes, ...field }: ControlProps) {
   const shared = {
     id,
-    value,
-    placeholder,
-    maxLength,
-    autoFocus,
-    required,
-    "aria-describedby": hintId,
-    onChange: (event: { target: { value: string } }) => onChange(event.target.value),
+    value: field.value,
+    placeholder: field.placeholder,
+    maxLength: field.maxLength,
+    autoFocus: field.autoFocus,
+    required: field.required,
+    "aria-describedby": notes,
+    "aria-invalid": field.error ? true : undefined,
+    onChange: (event: { target: { value: string } }) => field.onChange(event.target.value),
   };
+
+  if (field.multiline) return <textarea {...shared} rows={field.rows ?? 3} className={`${CONTROL} resize-none`} />;
+  return (
+    <input
+      {...shared}
+      type={field.type ?? "text"}
+      inputMode={field.inputMode}
+      autoComplete={field.autoComplete}
+      className={CONTROL}
+    />
+  );
+}
+
+export function Field(props: Props) {
+  const id = useId();
+  const hintId = props.hint ? `${id}-hint` : undefined;
+  const errorId = props.error ? `${id}-error` : undefined;
 
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium text-text-primary">
-        {label}
+        {props.label}
       </label>
-      {multiline ? (
-        <textarea {...shared} rows={3} className={`${CONTROL} resize-none`} />
-      ) : (
-        <input {...shared} type={type} inputMode={inputMode} autoComplete={autoComplete} className={CONTROL} />
-      )}
-      {hint ? (
-        <p id={hintId} className="text-sm text-text-secondary">
-          {hint}
-        </p>
-      ) : null}
+      <Control {...props} id={id} notes={describedBy(errorId, hintId)} />
+      <Note id={errorId} tone="text-clay-700">
+        {props.error}
+      </Note>
+      <Note id={hintId} tone="text-text-secondary">
+        {props.hint}
+      </Note>
     </div>
   );
 }

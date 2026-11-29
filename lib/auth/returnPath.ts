@@ -1,4 +1,4 @@
-import { withBasePath } from "@/lib/paths";
+import { countsPath } from "@/lib/paths";
 
 /**
  * Where to send somebody after they sign in. Only a path on this same origin
@@ -18,7 +18,7 @@ export function safeReturnPath(value: string | null | undefined, origin: string)
 
 /** The address a sign-in email links back to: the map, plus where to go next. */
 export function signInRedirect(origin: string, returnTo: string | null): string {
-  const map = `${origin}${withBasePath("/map")}`;
+  const map = `${origin}${countsPath("/map")}`;
   const next = safeReturnPath(returnTo, origin);
   return next ? `${map}?next=${encodeURIComponent(next)}` : map;
 }

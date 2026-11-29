@@ -5,7 +5,6 @@ import { AttributionControl, Map as MapLibreMap, addProtocol, setWorkerUrl } fro
 import { Protocol } from "pmtiles";
 import { buildMapStyle } from "@/styles/map-style";
 import { INITIAL_BOUNDS, MAX_BOUNDS } from "@/lib/config";
-import { withBasePath } from "@/lib/paths";
 import type { MarkerKind } from "@/styles/markers";
 import { renderMarker } from "./pin-icons";
 
@@ -19,7 +18,7 @@ let mapLibreConfigured = false;
  */
 function configureMapLibreOnce() {
   if (mapLibreConfigured) return;
-  setWorkerUrl(withBasePath("/maplibre/maplibre-gl-worker.mjs"));
+  setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
   addProtocol("pmtiles", new Protocol().tile);
   mapLibreConfigured = true;
 }
