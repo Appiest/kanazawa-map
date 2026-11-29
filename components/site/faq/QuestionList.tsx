@@ -9,7 +9,7 @@ import type { Question } from "@/lib/site/faq";
  */
 function QuestionItem({ item, open }: { item: Question; open: boolean }) {
   return (
-    <details name="faq" open={open} className="faq-item group border-b border-frame-line">
+    <details name="faq" open={open} className="faq-item rule-b group">
       <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 [&::-webkit-details-marker]:hidden">
         <h2 className="type-subheading text-frame-text transition-colors duration-150 ease-press group-open:text-glow">{item.question}</h2>
         <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-frame-raised text-frame-text transition-[rotate] duration-300 ease-settle group-open:rotate-45">
@@ -29,7 +29,7 @@ function QuestionItem({ item, open }: { item: Question; open: boolean }) {
 
 export function QuestionList({ questions }: { questions: Question[] }) {
   return (
-    <div className="border-t border-frame-line">
+    <div className="rule-t">
       {questions.map((item, index) => (
         <QuestionItem key={item.question} item={item} open={index === 0} />
       ))}

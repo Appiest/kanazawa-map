@@ -80,14 +80,15 @@ type RampSpec = { hue: number; maxChroma: number; steps: readonly Step[] };
 
 /**
  * Two families. `paper` and `green` are the interface: a neutral ramp and the
- * one colour that means a person. The rest are the map, and they carry hue
- * rather than saturation so the land can look like land without competing with
- * the pins. Park sage sits 27 degrees off the pin green and at a quarter of its
- * chroma, so a park never reads as somebody standing in one.
+ * one colour that means a person, a jade that sits calmly beside the navy and
+ * the gold. The rest are the map, and they carry hue rather than saturation so
+ * the land can look like land without competing with the pins. Park sage sits
+ * 33 degrees off the pin green and at a quarter of its chroma, so a park never
+ * reads as somebody standing in one.
  */
 const RAMPS = {
   paper: { hue: 87.6, maxChroma: 0.016, steps: [50, 100, 200, 300, 400, 500, 600, 650, 700, 800, 900, 950] },
-  green: { hue: 152, maxChroma: 0.145, steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  green: { hue: 158, maxChroma: 0.118, steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] },
   clay: { hue: 35, maxChroma: 0.145, steps: [500, 700] },
   /**
    * The website's navy, measured from the Nikkei Nexus brand color #1c2951.
@@ -99,9 +100,12 @@ const RAMPS = {
   /** The brand's bright orange, measured from #ffaa3e. Used as light: a highlighted word or a glow, never a fill. */
   amber: { hue: 67, maxChroma: 0.2, steps: [400] },
 
-  land: { hue: 82, maxChroma: 0.059, steps: [50, 100, 200, 300, 400, 500] },
-  water: { hue: 232, maxChroma: 0.1, steps: [100, 200, 300, 400, 500, 700] },
-  sage: { hue: 125, maxChroma: 0.069, steps: [200, 300, 400] },
+  /** The map's printing ink: the brand navy with most of its colour taken out, for labels and borders. */
+  ink: { hue: 268, maxChroma: 0.05, steps: [500, 600, 700, 800, 900] },
+  land: { hue: 82, maxChroma: 0.042, steps: [50, 100, 200, 300, 400, 500] },
+  /** A blue pulled toward the navy, so the sea and the frame around the map agree. */
+  water: { hue: 250, maxChroma: 0.07, steps: [100, 200, 300, 400, 500, 600, 700] },
+  sage: { hue: 125, maxChroma: 0.069, steps: [100, 200, 300, 400] },
   sand: { hue: 75, maxChroma: 0.107, steps: [200, 300] },
 } as const satisfies Record<string, RampSpec>;
 

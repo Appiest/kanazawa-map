@@ -45,9 +45,9 @@ export function MobileMenu() {
   }, [pathname]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <Button variant="onFrameIcon" aria-label="Open menu" onClick={() => dialog.current?.showModal()}>
-        <ListIcon size={22} aria-hidden />
+        <ListIcon size={22} weight="bold" aria-hidden />
       </Button>
       <dialog
         ref={dialog}
@@ -56,7 +56,7 @@ export function MobileMenu() {
       >
         <div className="flex justify-end">
           <Button variant="onFrameIcon" aria-label="Close menu" onClick={() => dialog.current?.close()}>
-            <XIcon size={22} aria-hidden />
+            <XIcon size={22} weight="bold" aria-hidden />
           </Button>
         </div>
         <nav aria-label="Main">

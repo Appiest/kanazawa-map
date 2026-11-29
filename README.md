@@ -66,6 +66,16 @@ prefix is set once, in `lib/paths.ts`.
 The website's words are in `lib/site`, one file per page. Its photos are in
 `assets/site`, and the four series videos are in `public/media/influencer`.
 
+The website is set in the two faces of the Nikkei Nexus mark: Times New Roman
+for names and headings, Avenir for text. Neither may be hosted without a
+licence, so `app/site-fonts.css` asks for the copy installed on the device and
+falls back to an open face in `public/fonts`: STIX General, which keeps the
+thin strokes and fine serifs of Times New Roman, and Gantari for Avenir. The
+map keeps Archivo, which its labels are built from.
+
+Lines the website draws (stakes, connectors, strings, strokes in a drawing)
+all take their weight from `--line` in `app/theme.css`.
+
 To show the map on a page of the website, render `LiveMap` from
 `components/site/counts/LiveMap.tsx`. It loads the map only when the page
 scrolls near it. To show the map on some other site, use an iframe:

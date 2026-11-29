@@ -1,7 +1,7 @@
 /** The words on the home page, as Nikkei Nexus wrote them. */
 export const HERO = {
-  rooted: "Rooted in heritage.",
-  built: "Built for the future.",
+  rooted: "Rooted in Heritage.",
+  built: "Built for the Future.",
   vision:
     "Our vision is to connect and engage Americans with Japanese heritage or deep cultural connection " +
     "into a community that learns, mentors and keeps the culture and values relevant in our lives for " +

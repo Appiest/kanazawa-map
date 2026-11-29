@@ -1,5 +1,6 @@
 import type { FilterSpecification, LayerSpecification } from "maplibre-gl";
 import { ANCHOR_SOURCE_ID, GATHERING_SOURCE_ID, PIN_SOURCE_ID } from "@/lib/config";
+import { CLUSTER_COUNT_RISE } from "@/styles/markers";
 import { hexOf } from "@/styles/palette";
 
 export const PIN_LAYER_ID = "pins-single";
@@ -13,6 +14,7 @@ const NOTHING_SELECTED: FilterSpecification = ["==", ["get", "seq"], -1];
 
 const LABEL_FONT = ["Archivo Medium"];
 const BODY_FONT = ["Archivo Regular"];
+const COUNT_SIZE = 13;
 
 /**
  * Anchors sit under the pins and stay in the neutral ramp. They orient someone
@@ -35,9 +37,10 @@ export const anchorLayer: LayerSpecification = {
     "text-optional": true,
   },
   paint: {
-    "text-color": hexOf("paper", 650),
-    "text-halo-color": hexOf("paper", 100),
-    "text-halo-width": 1.5,
+    "text-color": hexOf("ink", 700),
+    "text-halo-color": hexOf("land", 100),
+    "text-halo-width": 1.6,
+    "text-halo-blur": 0.6,
   },
 };
 
@@ -61,7 +64,8 @@ export const gatheringLayer: LayerSpecification = {
   paint: {
     "text-color": hexOf("clay", 700),
     "text-halo-color": hexOf("land", 100),
-    "text-halo-width": 1.5,
+    "text-halo-width": 1.6,
+    "text-halo-blur": 0.6,
   },
 };
 
@@ -76,9 +80,9 @@ export const clusterLayer: LayerSpecification = {
     "icon-allow-overlap": true,
     "text-field": ["get", "point_count_abbreviated"],
     "text-font": LABEL_FONT,
-    "text-size": 12,
-    // Sits inside the tag at the top of the bundle, not below the stakes.
-    "text-offset": [0, -1.05],
+    "text-size": COUNT_SIZE,
+    // Sits on the front tag of the handful, not below the stakes. Offsets are in ems.
+    "text-offset": [0, -CLUSTER_COUNT_RISE / COUNT_SIZE],
     "text-anchor": "center",
     "text-allow-overlap": true,
   },

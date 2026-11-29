@@ -4,10 +4,10 @@ import { MarkerGlyph } from "@/components/ui/MarkerGlyph";
 export function PeopleCount({ people }: { people: number | null }) {
   if (!people) return null;
   return (
-    <p className="flex items-end gap-3">
+    <p className="flex flex-wrap items-baseline gap-x-3">
       <MarkerGlyph kind="person" height={52} />
-      <span className="type-title tabular leading-none">{people.toLocaleString("en-US")}</span>
-      <span className="type-note max-w-28 pb-1 text-frame-text-muted">{people === 1 ? "person is" : "people are"} on the map today</span>
+      <span className="type-title tabular">{people.toLocaleString("en-US")}</span>
+      <span className="text-base text-frame-text-muted">{people === 1 ? "person is" : "people are"} on the map today</span>
     </p>
   );
 }

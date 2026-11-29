@@ -26,7 +26,7 @@ export default function ProgramsPage() {
           {invitation.after}
         </p>
       </PageHeader>
-      <div className="site-container mt-14 lg:mt-20">
+      <div className="site-container mt-14 lg:mt-20 lg:pb-10">
         {PROGRAMS.map((program) => (
           <ProgramRow key={program.name} program={program} />
         ))}

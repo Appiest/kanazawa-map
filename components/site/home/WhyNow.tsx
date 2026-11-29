@@ -13,7 +13,7 @@ function Founders() {
         src={dinner}
         alt={WHY_NOW.photoAlt}
         sizes="(min-width: 1280px) 1150px, 92vw"
-        className="relative mx-auto -mt-[9vw] h-auto w-full max-w-6xl mask-r-from-90% mask-b-from-70% mask-b-to-98% lg:-mt-32"
+        className="relative mx-auto -mt-[8vw] h-auto w-full max-w-6xl mask-r-from-90% mask-b-from-70% mask-b-to-98% lg:-mt-28"
       />
     </div>
   );
@@ -34,11 +34,10 @@ function Figures() {
 
 export function WhyNow() {
   return (
-    <section className="site-section overflow-hidden pt-0">
+    <section className="site-section overflow-x-clip pt-6">
       <div className="site-container">
         <Founders />
-        <div className="-mt-6 grid gap-x-16 gap-y-10 lg:grid-cols-[auto_minmax(0,1fr)]">
-          {/* The dt and dd are the visual; the term comes second in each pair so the number leads. */}
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[auto_minmax(0,1fr)]">
           <Reveal>
             <Figures />
           </Reveal>

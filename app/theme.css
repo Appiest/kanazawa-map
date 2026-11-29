@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.generated.css";
+@import "./site-fonts.css";
 
 /* Semantic tokens. The only tier a component may reference.
    Primitives live in styles/palette.ts and are generated into tokens.generated.css. */
@@ -54,16 +55,26 @@
   --color-map-anchor: var(--color-paper-600);
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-hepta), ui-serif, Georgia, serif;
+  /* The website's two faces, from the Nikkei Nexus mark: Times New Roman for
+     names and headings, Avenir for everything read. app/site-fonts.css says
+     where each comes from. The map keeps Archivo, which its labels are built in. */
+  --font-display: "Nikkei Serif", "Times New Roman", Times, serif;
+  --font-site: "Nikkei Sans", Avenir, "Avenir Next", ui-sans-serif, system-ui, sans-serif;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
   /* The website's display sizes. They grow with the window and stop at both ends. */
-  --text-hero: clamp(3.5rem, 10.3vw, 9.4rem);
-  --text-title: clamp(2.5rem, 5.4vw, 4.75rem);
-  --text-heading: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-hero: clamp(3.25rem, 14.4vw, 11.75rem);
+  --text-title: clamp(2.5rem, 5.8vw, 5rem);
+  --text-heading: clamp(1.875rem, 3vw, 2.75rem);
   --text-lede: clamp(1.125rem, 1.4vw, 1.375rem);
+
+  /* How heavy a drawn line is on the website. A stake, a ground line, a
+     connector and a stroke in a drawing all take --line, so they read as one
+     pen. A rule between rows of text is lighter. */
+  --line: 3px;
+  --rule: 2px;
 
   --radius-tag: 2px;
   --radius-control: 8px;
@@ -75,6 +86,13 @@
   --animate-plant: plant 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-drift: drift 28s ease-in-out infinite alternate;
   --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-deal: deal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes deal {
+    from { opacity: 0; translate: 0 -1.75rem; scale: 0.9; }
+    to   { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
 
   @keyframes rise {
     from { opacity: 0; translate: 0 1.5rem; }
@@ -158,36 +176,45 @@ body {
 }
 
 /* Text styles for the website, defined once. Headings take the display face;
-   size comes from the scale above and weight from the role. */
+   size comes from the scale above. A long word breaks rather than leave its box. */
 @layer components {
-  .type-hero {
+  .type-hero,
+  .type-title,
+  .type-heading,
+  .type-subheading {
     font-family: var(--font-display);
-    font-size: var(--text-hero);
     font-weight: 700;
-    line-height: 0.92;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .type-hero {
+    font-size: var(--text-hero);
+    line-height: 0.94;
   }
 
   .type-title {
-    font-family: var(--font-display);
     font-size: var(--text-title);
-    font-weight: 600;
-    line-height: 1.04;
-    text-wrap: balance;
+    line-height: 1.02;
   }
 
   .type-heading {
-    font-family: var(--font-display);
     font-size: var(--text-heading);
-    font-weight: 600;
-    line-height: 1.12;
-    text-wrap: balance;
+    line-height: 1.1;
   }
 
   .type-subheading {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: var(--text-2xl);
+    line-height: 1.15;
+  }
+
+  /* The line under the name in the Nikkei Nexus mark. */
+  .type-tagline {
+    color: var(--color-glow);
+    font-size: var(--text-heading);
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1.15;
     text-wrap: balance;
   }
 
@@ -217,7 +244,8 @@ body {
   }
 
   .site-section {
-    padding-block: clamp(4.5rem, 9vw, 8.5rem);
+    --section-pad: clamp(4rem, 8vw, 7.5rem);
+    padding-block: var(--section-pad);
   }
 
   /* Film grain over a navy band. A small tiled image, so scrolling stays cheap. */
@@ -231,13 +259,60 @@ body {
     position: absolute;
   }
 
-  /* A link inside running text on navy. The underline comes from the font. */
+  /* The sheet the map is printed on: the tooth of the paper and its worn edge.
+     It lies over the canvas and under every control, and lets every tap through. */
+  .map-paper {
+    background-image: url("/site/paper-tooth.png");
+    background-size: 96px 96px;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--color-ink-900) 9%, transparent),
+      inset 0 0 96px color-mix(in oklab, var(--color-gold-700) 11%, transparent);
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  /* A link inside running text. */
   .text-link {
     text-decoration-line: underline;
-    text-decoration-thickness: from-font;
-    text-underline-offset: 0.2em;
-    text-underline-position: from-font;
+    text-decoration-thickness: var(--rule);
+    text-underline-offset: 0.22em;
     transition: color 150ms var(--ease-press);
+  }
+
+  /* A rule between rows of text. */
+  .rule-t {
+    border-top: var(--rule) solid var(--color-frame-line);
+  }
+
+  .rule-b {
+    border-bottom: var(--rule) solid var(--color-frame-line);
+  }
+
+  /* The ground that tags are pushed into. */
+  .ground {
+    border-bottom: var(--line) solid currentColor;
+  }
+
+  /* A stake, or a string a sheet hangs by: one upright line of the pen. */
+  .thread {
+    background-color: currentColor;
+    width: var(--line);
+  }
+
+  /* Anything drawn in an SVG on the website. */
+  .drawn {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--line);
+  }
+
+  /* Where the navy gives way to the deeper navy, halfway down whatever sits
+     here, so that one object belongs to both bands. */
+  .band-split {
+    background-image: linear-gradient(to bottom, var(--color-frame) 50%, var(--color-frame-deep) 50%);
   }
 }
 
@@ -267,7 +342,8 @@ body {
 }
 
 /* The planted tags on the home page. Each tag drops into the ground in turn,
-   then the roots grow down from the stakes to the point where they meet. */
+   then the connector under the ground draws itself from the five stakes to
+   the point where they join. */
 @media (prefers-reduced-motion: no-preference) {
   .rooted[data-enter="waiting"] .planted {
     opacity: 0;
@@ -278,13 +354,81 @@ body {
     animation-delay: calc(var(--order) * 100ms);
   }
 
-  .rooted[data-enter="waiting"] .roots {
+  .rooted[data-enter="waiting"] .nexus {
     clip-path: inset(0 0 100% 0);
   }
 
-  .rooted[data-enter="entered"] .roots {
-    clip-path: inset(0 0 -1rem 0);
-    transition: clip-path 1400ms var(--ease-settle) 600ms;
+  .rooted[data-enter="entered"] .nexus {
+    clip-path: inset(0);
+    transition: clip-path 1200ms var(--ease-settle) 600ms;
+  }
+}
+
+/* Markers drawn inside a plate of the legend scale from their own foot, and
+   lean up a little when the plate is pointed at. */
+.legend-plate .planted {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .legend-plate .planted {
+    transition: translate 220ms var(--ease-settle);
+  }
+
+  .legend-plate:hover .planted {
+    translate: 0 -1.5px;
+  }
+}
+
+/* The string a sheet hangs by. One piece runs under whatever is above, on the
+   middle of the right-hand column of a five-to-six grid with a 4rem gutter.
+   The other climbs from the hole in the sheet out of the top of its section. */
+.form-string {
+  right: calc((100% - 4rem) * 3 / 11);
+  translate: 50% 0;
+}
+
+.sheet-string {
+  --to-hole: calc(2.25rem + 0.375rem);
+  bottom: calc(100% - var(--to-hole));
+  height: calc(var(--string-above, 2.5rem) + var(--to-hole));
+}
+
+/* The photo pile at the top of the home page. Each photo is dealt onto the
+   pile in turn, leans with the pointer by its own depth, and straightens when
+   it is pointed at. */
+.polaroid {
+  rotate: var(--lean);
+  z-index: var(--layer);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Anything in the hero that leans with the pointer. --depth is how many
+     pixels it moves when the pointer crosses the whole hero. */
+  .drifts {
+    translate: calc(var(--drift-x, 0) * var(--depth) * 1px) calc(var(--drift-y, 0) * var(--depth) * 0.6px);
+    transition: translate 500ms var(--ease-settle);
+  }
+
+  .polaroid {
+    transition:
+      rotate 300ms var(--ease-settle),
+      scale 300ms var(--ease-settle),
+      translate 500ms var(--ease-settle);
+  }
+
+  .polaroid-print {
+    animation: var(--animate-deal);
+    animation-delay: calc(var(--order) * 35ms);
+  }
+}
+
+@media (hover: hover) {
+  .polaroid:hover {
+    rotate: 0deg;
+    scale: 1.12;
+    z-index: 30;
   }
 }
 
@@ -306,4 +450,19 @@ body {
   .faq-item[open]::details-content {
     block-size: auto;
   }
+}
+
+/* The line the board's photos are pinned to. Each card carries the piece of
+   line that crosses its own cell and half the gap either side, so the pieces
+   join into one line per row however the cards wrap. */
+.on-line {
+  position: relative;
+}
+
+.on-line::before {
+  border-top: var(--line) solid var(--color-accent);
+  content: "";
+  inset-inline: -0.75rem;
+  position: absolute;
+  top: 0.875rem;
 }

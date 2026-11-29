@@ -7,11 +7,16 @@ import { Field } from "@/components/ui/Field";
 import { MarkerGlyph } from "@/components/ui/MarkerGlyph";
 import type { SignupState } from "./useSignup";
 
-/** A sheet of paper set into the navy, with the punched hole every tag on the map carries. */
-export function FormSheet({ children }: { children: ReactNode }) {
+/**
+ * A sheet of paper set into the navy, with the punched hole every tag on the
+ * map carries. `hung` ties a string through the hole, up and out of the top
+ * of the section, to whatever sits above.
+ */
+export function FormSheet({ children, hung = false }: { children: ReactNode; hung?: boolean }) {
   return (
-    <div className="rounded-sheet bg-bg-surface p-6 text-text-body shadow-2xl sm:p-9">
-      <span className="mx-auto mb-6 block size-3 rounded-full bg-frame" aria-hidden />
+    <div className="relative rounded-sheet bg-bg-surface p-6 text-text-body shadow-2xl sm:p-9">
+      {hung ? <span className="sheet-string thread absolute left-1/2 hidden -translate-x-1/2 text-accent lg:block" aria-hidden /> : null}
+      <span className="relative mx-auto mb-6 block size-3 rounded-full bg-frame" aria-hidden />
       {children}
     </div>
   );

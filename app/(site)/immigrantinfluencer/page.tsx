@@ -17,7 +17,7 @@ export default function InfluencerPage() {
       <PageHeader title={SERIES.title}>
         <p>{SERIES.lede}</p>
       </PageHeader>
-      <section className="site-section pt-14">
+      <section className="band-split mt-14">
         <div className="site-container">
           <h2 className="sr-only">Highlight videos</h2>
           <StoryVideos stories={STORIES} />
