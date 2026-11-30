@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { CalendarPlusIcon } from "@phosphor-icons/react";
 import { PlacementGhost } from "@/components/add/PlacementGhost";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -28,25 +27,25 @@ function defaultWhen(): string {
 type Props = {
   map: MapLibreMap | null;
   onPost: (gathering: NewGathering) => Promise<void>;
-  onOpen: () => void;
+  onClose: () => void;
 };
 
-export function GatheringFlow({ map, onPost, onOpen }: Props) {
-  const [step, setStep] = useState<Step>("closed");
-  const [values, setValues] = useState<Values>(EMPTY);
+/** Posting a gathering. Mounted by the map's dock when somebody starts one; it reports back when it closes. */
+export function GatheringFlow({ map, onPost, onClose }: Props) {
+  const [step, setStep] = useState<Step>("placing");
+  const [values, setValues] = useState<Values>(() => ({ ...EMPTY, when: defaultWhen() }));
   const [point, setPoint] = useState<{ lng: number; lat: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEscapeKey(step !== "closed", () => setStep("closed"));
+  const close = () => {
+    setStep("closed");
+    onClose();
+  };
+  useEscapeKey(step !== "closed", close);
 
   const patch = (next: Partial<Values>) => setValues((current) => ({ ...current, ...next }));
 
-  const start = () => {
-    onOpen();
-    setValues({ ...EMPTY, when: defaultWhen() });
-    setStep("placing");
-  };
 
   const placeHere = () => {
     const centre = map?.getCenter();
@@ -76,16 +75,7 @@ export function GatheringFlow({ map, onPost, onOpen }: Props) {
     }
   };
 
-  if (step === "closed") {
-    return (
-      <div className="pointer-events-auto absolute right-4 bottom-20 z-10 sm:right-6 sm:bottom-24" data-touch-target>
-        <Button variant="chip" onClick={start}>
-          <CalendarPlusIcon size={16} weight="regular" aria-hidden />
-          Post a gathering
-        </Button>
-      </div>
-    );
-  }
+  if (step === "closed") return null;
 
   return (
     <>
@@ -93,7 +83,7 @@ export function GatheringFlow({ map, onPost, onOpen }: Props) {
       <Panel label="Post a gathering" focusKey={step}>
         <motion.div key={step} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }}>
           {step === "placing" ? (
-            <PlaceStep onConfirm={placeHere} onCancel={() => setStep("closed")} />
+            <PlaceStep onConfirm={placeHere} onCancel={close} />
           ) : null}
           {step === "describing" ? (
             <DetailsStep
@@ -105,7 +95,7 @@ export function GatheringFlow({ map, onPost, onOpen }: Props) {
               error={error}
             />
           ) : null}
-          {step === "done" ? <DoneStep onClose={() => setStep("closed")} /> : null}
+          {step === "done" ? <DoneStep onClose={close} /> : null}
         </motion.div>
       </Panel>
     </>

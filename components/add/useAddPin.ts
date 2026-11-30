@@ -42,8 +42,10 @@ function levelFor(surroundings: Surroundings, wanted: ChosenPrecision): ChosenPr
  * The flow is place, say how you are connected to Japan, describe yourself,
  * pick interests, done.
  */
-export function useAddPin(map: MapLibreMap | null, onPlanted: () => void) {
-  const [step, setStep] = useState<Step>("closed");
+export function useAddPin(map: MapLibreMap | null, onPlanted: () => void, firstStep: Step = "closed") {
+  const [step, setStep] = useState<Step>(firstStep);
+  const open = useCallback(() => setStep("placing"), []);
+  const close = useCallback(() => setStep("closed"), []);
   const [details, setDetails] = useState<Details>(EMPTY);
   const [areaError, setAreaError] = useState<string | null>(null);
 
@@ -115,8 +117,8 @@ export function useAddPin(map: MapLibreMap | null, onPlanted: () => void) {
       setDetails((current) => ({ ...current, interests: toggled(current.interests, id) })),
     toggleConnection: (id: ConnectionId) =>
       setDetails((current) => ({ ...current, connections: toggled(current.connections, id) })),
-    open: () => setStep("placing"),
-    close: () => setStep("closed"),
+    open,
+    close,
     locate: placement.locate,
     confirmPlacement,
     submit,

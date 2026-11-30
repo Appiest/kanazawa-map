@@ -1,14 +1,18 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { SignInIcon } from "@phosphor-icons/react";
+import { CalendarPlusIcon, MapPinIcon } from "@phosphor-icons/react";
 import { SignInPanel } from "@/components/auth/SignInPanel";
+import { AddPinFlow } from "@/components/add/AddPinFlow";
 import { GatheringFlow } from "@/components/gatherings/GatheringFlow";
 import { MyPin } from "@/components/mine/MyPin";
-import { PinControls } from "@/components/mine/PinControls";
 import { Button } from "@/components/ui/Button";
 import type { NewGathering } from "@/lib/gatherings/repository";
 import type { useMyPin } from "@/lib/pins/useMyPin";
+import { JoinInvite } from "./JoinInvite";
+import { MapDock } from "./MapDock";
+import { usePlaceOnArrival } from "./usePlaceOnArrival";
 import type { SignInControl } from "./useSignIn";
 
 type Props = {
@@ -20,44 +24,98 @@ type Props = {
   onChanged: () => void;
   onPostGathering: (gathering: NewGathering) => Promise<void>;
   onOpenPanel: () => void;
+  /** A pin card is showing, so the dock stands aside. */
+  cardOpen: boolean;
   signIn: SignInControl;
 };
 
-function SignedOutControls({ signIn, onOpenPanel }: Pick<Props, "signIn" | "onOpenPanel">) {
+type Flow = "none" | "add" | "gathering";
+
+function SignedOut({ signIn, onOpenPanel, cardOpen }: Pick<Props, "signIn" | "onOpenPanel" | "cardOpen">) {
   if (signIn.isOpen) return <SignInPanel returnTo={signIn.returnTo} onClose={signIn.close} />;
+  if (cardOpen) return null;
   return (
-    <div className="pointer-events-auto absolute right-4 bottom-4 z-10 sm:right-6 sm:bottom-6" data-touch-target>
-      <Button
-        onClick={() => {
-          onOpenPanel();
-          signIn.open();
-        }}
-      >
-        <SignInIcon size={16} aria-hidden />
-        Sign in to add yourself
-      </Button>
-    </div>
+    <JoinInvite
+      onJoin={() => {
+        onOpenPanel();
+        signIn.open();
+      }}
+    />
   );
 }
 
-/** The full map's corner: sign in when signed out; your pin and gatherings once in. */
-export function FullMapControls(props: Props) {
-  const { map, mine, managing, setManaging, onOpenPanel } = props;
-  if (!props.signedIn) return <SignedOutControls signIn={props.signIn} onOpenPanel={onOpenPanel} />;
+type DockProps = { hasPin: boolean; onPin: () => void; onGathering: () => void };
+
+/** Signed in: your own tag first, then a gathering. */
+function SignedInDock({ hasPin, onPin, onGathering }: DockProps) {
+  return (
+    <MapDock label="Your actions">
+      <div className="flex items-center gap-1">
+        <Button variant="brand" onClick={onPin}>
+          <MapPinIcon size={18} weight="fill" aria-hidden />
+          {hasPin ? "Your pin" : "Place your tag"}
+        </Button>
+        <Button variant="quiet" onClick={onGathering} className="h-11 px-4 text-base">
+          <CalendarPlusIcon size={18} aria-hidden />
+          Post a gathering
+        </Button>
+      </div>
+    </MapDock>
+  );
+}
+
+/** Nothing open and the pin known: the only time the dock shows. */
+function isResting(now: { flow: Flow; managing: boolean; cardOpen: boolean; status: string }): boolean {
+  return now.flow === "none" && !now.managing && !now.cardOpen && now.status !== "unknown";
+}
+
+/** Everything a signed-in person can do on the full map, opened from the dock one at a time. */
+function SignedIn(props: Props) {
+  const { map, mine, managing, setManaging, onChanged, onOpenPanel, cardOpen } = props;
+  const [flow, setFlow] = useState<Flow>("none");
+  const status = mine.state.status;
+  const closeFlow = useCallback(() => setFlow("none"), []);
+  const startPlacing = useCallback(() => {
+    onOpenPanel();
+    setFlow("add");
+  }, [onOpenPanel]);
+  const afterPlanting = useCallback(() => {
+    onChanged();
+    mine.reload();
+  }, [onChanged, mine]);
+
+  usePlaceOnArrival(status === "none", startPlacing);
+
+  const resting = isResting({ flow, managing, cardOpen, status });
+  const openPin = () => {
+    if (status !== "mine") return startPlacing();
+    onOpenPanel();
+    setManaging(true);
+  };
 
   return (
     <>
-      <PinControls
-        map={map}
-        controls={mine}
-        onChanged={props.onChanged}
-        onManage={() => setManaging(true)}
-        onOpen={onOpenPanel}
-      />
+      {resting ? (
+        <SignedInDock
+          hasPin={status === "mine"}
+          onPin={openPin}
+          onGathering={() => {
+            onOpenPanel();
+            setFlow("gathering");
+          }}
+        />
+      ) : null}
+      {flow === "add" ? <AddPinFlow map={map} onPlanted={afterPlanting} onClose={closeFlow} /> : null}
       {managing && mine.state.status === "mine" ? (
         <MyPin pin={mine.state.pin} map={map} controls={mine} onClose={() => setManaging(false)} />
       ) : null}
-      <GatheringFlow map={map} onPost={props.onPostGathering} onOpen={onOpenPanel} />
+      {flow === "gathering" ? <GatheringFlow map={map} onPost={props.onPostGathering} onClose={closeFlow} /> : null}
     </>
   );
+}
+
+/** The full map's actions: an invitation when signed out, your tag and gatherings once in. */
+export function FullMapControls(props: Props) {
+  if (!props.signedIn) return <SignedOut signIn={props.signIn} onOpenPanel={props.onOpenPanel} cardOpen={props.cardOpen} />;
+  return <SignedIn {...props} />;
 }

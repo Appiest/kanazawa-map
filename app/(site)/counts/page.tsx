@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRightIcon, MapPinIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { ActionLink } from "@/components/site/ActionLink";
 import { Legend } from "@/components/site/counts/Legend";
 import { LiveMap } from "@/components/site/counts/LiveMap";
@@ -22,10 +22,6 @@ export const revalidate = 300;
 function MapActions() {
   return (
     <div className="mt-6 flex flex-wrap gap-3">
-      <ActionLink href={`${countsPath("/map")}?signin=1`}>
-        <MapPinIcon size={18} weight="fill" aria-hidden />
-        Put yourself on the map
-      </ActionLink>
       <ActionLink href={countsPath("/map")} variant="onFrameQuiet">
         Open the full map
         <ArrowRightIcon size={18} weight="bold" aria-hidden />

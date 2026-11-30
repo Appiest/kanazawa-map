@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Reveal } from "@/components/site/Reveal";
 import { Runs } from "@/components/site/Runs";
 import { SERIES, STORIES } from "@/lib/site/influencer";
+import { videoUploadsReady } from "@/lib/site/videos/storage";
 
 export const metadata: Metadata = {
   title: SERIES.title,
@@ -35,7 +36,7 @@ export default function InfluencerPage() {
           </div>
         </Reveal>
       </section>
-      <YourStory />
+      <YourStory uploadsReady={videoUploadsReady()} />
     </>
   );
 }

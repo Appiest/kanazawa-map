@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Reveal } from "@/components/site/Reveal";
 import { TagMark } from "@/components/site/TagMark";
 import { QUESTIONS } from "@/lib/site/faq";
-import { CONTACT_EMAIL } from "@/lib/site/links";
+import { CopyEmail } from "@/components/site/CopyEmail";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -15,13 +15,10 @@ function StillAsking() {
   return (
     <div className="flex items-start gap-4 lg:sticky lg:top-28 lg:self-start">
       <TagMark height={34} className="mt-1 text-accent-on-frame" />
-      <p className="type-body max-w-xs text-frame-text">
-        Still have questions? We would love to hear from you at{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="text-link hover:text-glow">
-          {CONTACT_EMAIL}
-        </a>
-        .
-      </p>
+      <div className="type-body max-w-xs text-frame-text">
+        <p>Still have questions? We would love to hear from you at</p>
+        <CopyEmail className="mt-1" />
+      </div>
     </div>
   );
 }

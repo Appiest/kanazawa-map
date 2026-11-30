@@ -1,50 +1,71 @@
 "use client";
 
-import { MapPinIcon, SignInIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { MapPinIcon } from "@phosphor-icons/react";
+import { SignInPanel } from "@/components/auth/SignInPanel";
 import { ButtonLink } from "@/components/ui/Button";
 import { fullMapUrl } from "@/lib/embed/fullMapLink";
+import { JoinInvite } from "./JoinInvite";
+import { MapDock } from "./MapDock";
 
-const CORNER =
-  "pointer-events-auto absolute right-4 bottom-4 z-10 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6";
+type Props = {
+  signedIn: boolean;
+  onMap: boolean | null;
+  /** Set straight into a page of the website, so signing in can happen right here. */
+  inPage: boolean;
+  /** A pin card is showing, so the dock stands aside. */
+  cardOpen: boolean;
+  onOpenPanel: () => void;
+};
 
-type Props = { signedIn: boolean; onMap: boolean | null };
-
-/** Leaves the frame for the full map. Clicked at the moment of use, so the return path is current. */
-function openTop(signIn: boolean) {
-  return (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    const url = fullMapUrl(signIn);
-    try {
-      window.top!.location.assign(url);
-    } catch {
-      window.location.assign(url);
-    }
-  };
-}
-
-function PrimaryAction({ signedIn, onMap }: Props) {
-  if (!signedIn) {
-    return (
-      <ButtonLink href={fullMapUrl(true)} target="_top" onClick={openTop(true)}>
-        <SignInIcon size={16} aria-hidden />
-        Sign in
-      </ButtonLink>
-    );
+/** Leaves an iframe for the full map. Read at the moment of use, so the address is current. */
+function goToFullMap(signIn: boolean) {
+  const url = fullMapUrl(signIn);
+  try {
+    window.top!.location.assign(url);
+  } catch {
+    window.location.assign(url);
   }
-  if (onMap !== false) return null;
+}
+
+/** Signed out. In a page of the website the sign-in panel opens on the map itself; in an iframe it opens on the full map. */
+function SignedOut({ inPage, onOpenPanel }: Pick<Props, "inPage" | "onOpenPanel">) {
+  const [signingIn, setSigningIn] = useState(false);
+  if (signingIn) return <SignInPanel returnTo={null} onClose={() => setSigningIn(false)} />;
   return (
-    <ButtonLink href={fullMapUrl(false)} target="_top" onClick={openTop(false)}>
-      <MapPinIcon size={16} weight="fill" aria-hidden />
-      Put yourself on the map
-    </ButtonLink>
+    <JoinInvite
+      onJoin={() => {
+        if (!inPage) return goToFullMap(true);
+        onOpenPanel();
+        setSigningIn(true);
+      }}
+    />
   );
 }
 
-/** The embed's only control: a way in. The page around the frame links to the full map. */
-export function EmbedControls(props: Props) {
+/** Signed in without a tag yet: placing one happens on the full map, which has room for the steps. */
+function PlaceYourTag() {
   return (
-    <div className={CORNER} data-touch-target>
-      <PrimaryAction {...props} />
-    </div>
+    <MapDock label="Your actions">
+      <ButtonLink
+        href={fullMapUrl(false)}
+        target="_top"
+        variant="brand"
+        onClick={(event) => {
+          event.preventDefault();
+          goToFullMap(false);
+        }}
+      >
+        <MapPinIcon size={18} weight="fill" aria-hidden />
+        Place your tag
+      </ButtonLink>
+    </MapDock>
   );
+}
+
+/** The embedded map's actions, centred in the same dock as the full map's. */
+export function EmbedControls({ signedIn, onMap, inPage, cardOpen, onOpenPanel }: Props) {
+  if (!signedIn) return cardOpen ? null : <SignedOut inPage={inPage} onOpenPanel={onOpenPanel} />;
+  if (onMap !== false || cardOpen) return null;
+  return <PlaceYourTag />;
 }

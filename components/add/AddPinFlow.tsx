@@ -3,8 +3,6 @@
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { PlusIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { useEscapeKey } from "@/lib/useEscapeKey";
 import { PlacementGhost } from "./PlacementGhost";
@@ -22,13 +20,13 @@ const LABELS: Record<OpenStep, string> = {
 };
 
 /** One entry per step, so adding a step never adds a branch to the component. */
-function stepViews(flow: AddPinFlowState): Record<OpenStep, ReactNode> {
+function stepViews(flow: AddPinFlowState, close: () => void): Record<OpenStep, ReactNode> {
   return {
     placing: (
       <PlacementStep
         onLocate={flow.locate}
         onConfirm={flow.confirmPlacement}
-        onCancel={flow.close}
+        onCancel={close}
         locating={flow.busy}
       />
     ),
@@ -66,31 +64,22 @@ function stepViews(flow: AddPinFlowState): Record<OpenStep, ReactNode> {
         error={flow.error}
       />
     ),
-    done: <DoneStep name={flow.details.displayName} onClose={flow.close} />,
+    done: <DoneStep name={flow.details.displayName} onClose={close} />,
   };
 }
 
-type Props = { map: MapLibreMap | null; onPlanted: () => void; onOpen: () => void };
+type Props = { map: MapLibreMap | null; onPlanted: () => void; onClose: () => void };
 
-export function AddPinFlow({ map, onPlanted, onOpen }: Props) {
-  const flow = useAddPin(map, onPlanted);
-  useEscapeKey(flow.step !== "closed", flow.close);
+/** Adding yourself, step by step. Mounted by the map's dock when somebody starts; it reports back when it closes. */
+export function AddPinFlow({ map, onPlanted, onClose }: Props) {
+  const flow = useAddPin(map, onPlanted, "placing");
+  const close = () => {
+    flow.close();
+    onClose();
+  };
+  useEscapeKey(flow.step !== "closed", close);
 
-  if (flow.step === "closed") {
-    return (
-      <div className="pointer-events-auto absolute right-4 bottom-4 z-10 sm:right-6 sm:bottom-6" data-touch-target>
-        <Button
-          onClick={() => {
-            onOpen();
-            flow.open();
-          }}
-        >
-          <PlusIcon size={16} weight="bold" aria-hidden />
-          Add your pin
-        </Button>
-      </div>
-    );
-  }
+  if (flow.step === "closed") return null;
 
   return (
     <>
@@ -104,7 +93,7 @@ export function AddPinFlow({ map, onPlanted, onOpen }: Props) {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.12 }}
         >
-          {stepViews(flow)[flow.step]}
+          {stepViews(flow, close)[flow.step]}
         </motion.div>
       </Panel>
     </>

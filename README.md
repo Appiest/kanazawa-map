@@ -76,6 +76,16 @@ map keeps Archivo, which its labels are built from.
 Lines the website draws (stakes, connectors, strings, strokes in a drawing)
 all take their weight from `--line` in `app/theme.css`.
 
+The Immigrant Influencer page takes videos through a form. The browser
+uploads each video in parts straight into a private R2 bucket, then the site
+emails `SIGNUP_NOTIFY_TO` a link that opens it. Make the bucket with
+`scripts/setup-video-bucket.sh` and set the `VIDEO_R2_*` values in
+`.env.example`. Until they are set, the page asks for the video by email.
+
+Every action on the map lives in one dock centred on its bottom edge, and
+every panel opens in the same place. A sign-in email lands on the full map
+with `?place=1`, which starts placing a tag for somebody who has none.
+
 To show the map on a page of the website, render `LiveMap` from
 `components/site/counts/LiveMap.tsx`. It loads the map only when the page
 scrolls near it. To show the map on some other site, use an iframe:

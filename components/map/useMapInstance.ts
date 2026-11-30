@@ -84,9 +84,9 @@ function createMap(container: HTMLDivElement, embedded: boolean): MapLibreMap {
     fadeDuration: 120,
   });
   map.touchZoomRotate.disableRotation();
-  // Out of the corners the header and the primary action occupy. The embed has no
-  // title, so its status line runs wider and the credit moves to the free bottom corner.
-  map.addControl(new AttributionControl({ compact: true }), embedded ? "bottom-left" : "top-right");
+  // The top-right corner is the one nothing else uses: the header holds the top
+  // left and the dock the bottom edge.
+  map.addControl(new AttributionControl({ compact: true }), "top-right");
   return map;
 }
 

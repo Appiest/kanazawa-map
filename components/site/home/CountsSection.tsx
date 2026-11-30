@@ -35,7 +35,7 @@ export function CountsSection({ anchors, people }: Props) {
       <div className="bg-frame-deep">
         <div className="site-container">
           <div className="relative flex flex-wrap gap-3 pt-6 pb-14">
-            <ActionLink href={countsPath("/map")}>
+            <ActionLink href={countsPath("/map")} variant="onFrameQuiet">
               Open the full map
               <ArrowRightIcon size={18} weight="bold" aria-hidden />
             </ActionLink>
