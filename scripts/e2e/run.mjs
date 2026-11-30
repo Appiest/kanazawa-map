@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { PEOPLE, adminClient, createTestUser, pinCountFor, removeTestUser, signInLink } from "./accounts.mjs";
-import { openPersonCard, placeTag, postGathering, sendMessage, signIn } from "./map.mjs";
+import { openPersonCard, placeTag, postGathering, removeOwnTag, sendMessage, signIn } from "./map.mjs";
 import { publicChecks } from "./public.mjs";
 import { createReport, expect } from "./report.mjs";
 
@@ -82,7 +82,13 @@ async function personJourney({ browser, admin, step, key, extra }) {
   return { context, page };
 }
 
+async function pinCountNow() {
+  const response = await fetch(`${BASE}/counts/api/pins`);
+  return Number(response.headers.get("x-pin-count"));
+}
+
 async function signedInChecks({ browser, admin, step }) {
+  const before = await pinCountNow();
   const users = await freshAccounts(admin, step);
   if (!users.a || !users.b) return;
 
@@ -98,9 +104,21 @@ async function signedInChecks({ browser, admin, step }) {
     },
   });
 
+  await step("the pin list shows both new tags at once", async () => {
+    const now = await pinCountNow();
+    expect(now === before + 2, `${now} pins, expected ${before + 2}`);
+  });
   await step("both tags are in the database", async () => {
     const counts = [await pinCountFor(admin, users.a.id), await pinCountFor(admin, users.b.id)];
     expect(counts.every((count) => count === 1), `pins: ${counts.join(", ")}`);
+  });
+
+  for (const [key, person] of [["A", a], ["B", b]]) {
+    if (person.page) await step(`${key}: takes their own tag down`, () => removeOwnTag(person.page));
+  }
+  await step("the pin list drops both tags at once", async () => {
+    const left = await pinCountNow();
+    expect(left === before, `${left} pins, expected ${before}`);
   });
 
   await a.context.close();
