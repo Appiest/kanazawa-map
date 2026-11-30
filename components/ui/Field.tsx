@@ -15,7 +15,7 @@ type Props = {
   autoFocus?: boolean;
   required?: boolean;
   type?: "text" | "email" | "url";
-  inputMode?: "text" | "email" | "url";
+  inputMode?: "text" | "email" | "url" | "numeric";
   autoComplete?: string;
   rows?: number;
 };

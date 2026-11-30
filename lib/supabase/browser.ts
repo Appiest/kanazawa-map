@@ -73,6 +73,16 @@ export async function sendSignInLink(email: string, { captchaToken, returnTo }: 
   if (error) throw new Error(readableAuthError(error.message));
 }
 
+/** The code under the link in the sign-in email. Mail scanners cannot use it up, as they can the link. */
+export async function verifySignInCode(email: string, code: string): Promise<void> {
+  const supabase = browserClient();
+  if (!supabase) throw new Error("Sign-in is not set up yet");
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (!error) return;
+  const limited = error.message.toLowerCase().includes("rate limit");
+  throw new Error(limited ? readableAuthError(error.message) : "That code did not work. Check it against the newest email.");
+}
+
 /** Leaving a shared computer without leaving your pin editable. */
 export async function signOut(): Promise<void> {
   await browserClient()?.auth.signOut();
