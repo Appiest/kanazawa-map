@@ -9,6 +9,7 @@ export const DESCRIPTOR =
 
 export const NAV = [
   { href: "/programs", label: "Programs" },
+  { href: "/immigrantinfluencer", label: "Stories" },
   { href: "/about", label: "The board" },
   { href: "/counts", label: "Nikkei Counts" },
   { href: "/faq", label: "FAQ" },
