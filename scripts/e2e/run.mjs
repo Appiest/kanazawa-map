@@ -13,6 +13,8 @@
  * Steps that need a person stay manual: reading a real sign-in email, the robot
  * check on the video form, and the moderation queue.
  */
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { PEOPLE, adminClient, createTestUser, pinCountFor, removeTestUser, signInLink } from "./accounts.mjs";
 import { openPersonCard, placeTag, postGathering, sendMessage, signIn } from "./map.mjs";
@@ -34,6 +36,18 @@ function launch() {
     headless: process.env.E2E_HEADED !== "1",
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
   });
+}
+
+/** On a failure, keeps a picture of the screen in the system's temporary folder and says where. */
+async function withScreenshot(page, name, run) {
+  try {
+    return await run();
+  } catch (cause) {
+    const path = join(tmpdir(), `nikkei-e2e-${name}.png`);
+    await page.screenshot({ path }).catch(() => {});
+    cause.message = `${cause.message}\nscreenshot: ${path}`;
+    throw cause;
+  }
 }
 
 function personContext(browser, where) {
@@ -63,7 +77,7 @@ async function personJourney({ browser, admin, step, key, extra }) {
   await step(`${label}: the sign-in link lands on the map, ready to place a tag`, async () => {
     page = await signIn(context, await signInLink(admin, person.email, `${BASE}/counts/map?place=1`));
   });
-  if (page) await step(`${label}: places a tag`, () => placeTag(page, person.name));
+  if (page) await step(`${label}: places a tag`, () => withScreenshot(page, `${key}-place`, () => placeTag(page, person.name)));
   if (page && extra) await extra(page);
   return { context, page };
 }

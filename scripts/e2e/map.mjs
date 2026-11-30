@@ -13,17 +13,26 @@ export async function placeTag(page, name) {
   await page.getByRole("button", { name: "Find me" }).click();
   await page.waitForTimeout(4000);
   await page.getByRole("button", { name: "Place my tag here" }).click();
-  await page.getByRole("checkbox", { name: "Lived in Japan" }).check();
+  await chooseChip(page, "Lived in Japan");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Name", { exact: true }).fill(name);
+  // The city comes back from a lookup; "Next" before it lands does nothing.
+  await page.getByRole("radio").first().waitFor({ timeout: 20000 });
   const next = page.getByRole("button", { name: "Next" });
   await expectEnabled(next);
   await next.click();
-  await page.getByRole("checkbox", { name: "Food and cooking" }).check();
+  await page.getByRole("group", { name: "Your interests" }).waitFor({ timeout: 15000 });
+  await chooseChip(page, "Food and cooking");
   await page.getByRole("button", { name: "Add me to the map" }).click();
   await page.getByRole("heading", { name: "You are on the map" }).waitFor({ timeout: 20000 });
   await page.getByRole("button", { name: "Look around" }).click();
   await page.getByRole("button", { name: "Your pin" }).waitFor({ timeout: 10000 });
+}
+
+/** Choices are chips over a hidden checkbox, so the test clicks the chip a person sees. */
+async function chooseChip(page, label) {
+  await page.locator("label").filter({ hasText: new RegExp(`^${label}$`) }).click();
+  expect(await page.getByRole("checkbox", { name: label }).isChecked(), `${label} did not become selected`);
 }
 
 async function expectEnabled(button) {
@@ -45,25 +54,51 @@ export async function postGathering(page) {
 
 /**
  * Opens another person's card through the invisible keyboard buttons over each
- * pin. A group in the way is opened until the person's own button shows.
+ * pin. The pin list is cached at the edge for a minute and served stale for up
+ * to five more while it refreshes, so a new tag can take a while to appear;
+ * the map is reloaded until it does. A group in the way is opened until the
+ * person's own button shows.
  */
-export async function openPersonCard(page, name) {
-  await page.goto(page.url().split("?")[0], { waitUntil: "load" });
-  for (let round = 0; round < 6; round += 1) {
+export async function openPersonCard(page, name, { waitMs = 7 * 60 * 1000 } = {}) {
+  const until = Date.now() + waitMs;
+  while (Date.now() < until) {
+    await page.goto(page.url().split("?")[0], { waitUntil: "load" });
+    if (await reachPerson(page, name)) return;
+    await page.waitForTimeout(20000);
+  }
+  throw new Error(`${name} did not appear on the map within ${Math.round(waitMs / 60000)} minutes`);
+}
+
+/** Zooms the map out one step from the keyboard, the way a person using only a keyboard would. */
+async function zoomOut(page) {
+  await page.locator(".maplibregl-canvas").focus();
+  await page.keyboard.press("-");
+}
+
+/**
+ * The map opens on the signed-in person's own area, so somebody in another
+ * city is out of view at first. The map zooms out a step at a time until the
+ * person, or a group holding them, is in view.
+ */
+async function reachPerson(page, name) {
+  for (let round = 0; round < 12; round += 1) {
     await page.waitForTimeout(3500);
     const person = page.getByRole("button", { name: new RegExp(name) });
     if (await person.count()) {
       await person.first().focus();
       await page.keyboard.press("Enter");
       await page.getByRole("heading", { name }).waitFor({ timeout: 10000 });
-      return;
+      return true;
     }
     const groups = page.getByRole("button", { name: /^Open this group of/ });
-    expect(await groups.count(), `${name} is not on the map in view`);
-    await groups.first().focus();
-    await page.keyboard.press("Enter");
+    if (await groups.count()) {
+      await groups.first().focus();
+      await page.keyboard.press("Enter");
+    } else {
+      await zoomOut(page);
+    }
   }
-  throw new Error(`could not reach ${name}'s tag`);
+  return false;
 }
 
 export async function sendMessage(page, name) {

@@ -16,7 +16,7 @@ export function createReport() {
       record(name, true, typeof detail === "string" ? detail : "");
       return true;
     } catch (cause) {
-      record(name, false, String(cause?.message ?? cause).split("\n")[0].slice(0, 200));
+      record(name, false, describe(cause));
       return false;
     }
   };
@@ -24,6 +24,13 @@ export function createReport() {
   const skip = (name, reason) => console.log(`SKIP  ${name}  (${reason})`);
 
   return { step, skip, failed: () => failed };
+}
+
+/** The error's first line, plus what Playwright was waiting for when it timed out. */
+function describe(cause) {
+  const lines = String(cause?.message ?? cause).split("\n");
+  const waiting = lines.find((line) => line.includes("waiting for"))?.replace(/\x1b\[[0-9;]*m/g, "").trim();
+  return [lines[0], waiting].filter(Boolean).join(", ").slice(0, 300);
 }
 
 export function expect(condition, message) {
