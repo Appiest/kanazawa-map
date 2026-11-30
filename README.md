@@ -167,6 +167,14 @@ and unban the user under Authentication, Users.
   hour) and OTP requests per IP low.
 - Authentication, Hooks: set "Before User Created" to the Postgres function
   `public.hook_reject_disposable_email`.
+- Authentication, Emails, SMTP Settings: send through Resend
+  (`smtp.resend.com`, port 465, username `resend`, a sending-only API key).
+  Supabase only lets you edit templates once custom SMTP is on.
+- Authentication, Emails, Templates: "Magic link or OTP" and "Confirm sign
+  up" both show `{{ .Token }}` and link to
+  `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`. The map spends
+  the token in the browser (`lib/auth/emailLink.ts`), so a mail scanner such
+  as Proofpoint that opens the link first does not use it up.
 - Authentication, URL Configuration: Site URL
   `https://www.nikkeinexus.org/counts/map`, and add
   `https://www.nikkeinexus.org/counts/map**` to Redirect URLs.

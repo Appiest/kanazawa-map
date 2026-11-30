@@ -32,7 +32,7 @@ type Props = {
 type Flow = "none" | "add" | "gathering";
 
 function SignedOut({ signIn, onOpenPanel, cardOpen }: Pick<Props, "signIn" | "onOpenPanel" | "cardOpen">) {
-  if (signIn.isOpen) return <SignInPanel returnTo={signIn.returnTo} onClose={signIn.close} />;
+  if (signIn.isOpen) return <SignInPanel returnTo={signIn.returnTo} linkFailed={signIn.linkFailed} onClose={signIn.close} />;
   if (cardOpen) return null;
   return (
     <JoinInvite

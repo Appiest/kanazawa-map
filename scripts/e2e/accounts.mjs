@@ -44,11 +44,17 @@ export async function createTestUser(admin, email) {
   return data.user;
 }
 
-/** The link a sign-in email would carry, made without sending the email. */
+/**
+ * The link a sign-in email carries, made without sending the email: the map
+ * address with the token in its query, which the page spends in the browser.
+ */
 export async function signInLink(admin, email, redirectTo) {
   const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo } });
   if (error) throw new Error(`making a sign-in link failed: ${error.message}`);
-  return data.properties.action_link;
+  const link = new URL(redirectTo);
+  link.searchParams.set("token_hash", data.properties.hashed_token);
+  link.searchParams.set("type", "email");
+  return link.toString();
 }
 
 export async function pinCountFor(admin, userId) {
