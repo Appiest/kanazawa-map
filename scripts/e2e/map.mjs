@@ -106,3 +106,13 @@ export async function sendMessage(page, name) {
   await page.getByRole("button", { name: "Send message" }).click();
   await page.getByText(/^Sent\./).waitFor({ timeout: 15000 });
 }
+
+/** Takes the person's tag down the way they would, which also clears the pin cache for everyone. */
+export async function removeOwnTag(page) {
+  // An open card hides the dock, so close whatever is open first.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Your pin" }).click();
+  await page.getByRole("button", { name: "Take myself off the map" }).click();
+  await page.getByRole("button", { name: "Remove my pin" }).click();
+  await page.getByRole("button", { name: "Put yourself on the map" }).or(page.getByRole("button", { name: "Place your tag" })).first().waitFor({ timeout: 15000 });
+}
