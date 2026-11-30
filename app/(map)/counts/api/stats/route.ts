@@ -1,16 +1,14 @@
-import { countPins } from "@/lib/pins/repository";
+import { cachedPinCount, UNCACHED } from "@/lib/pins/cached";
 import { failureResponse } from "@/lib/server/failure";
 
 /**
- * How many people are on the map, for the block on the Nikkei Nexus website.
- * A count and nothing else, cached for five minutes at the edge.
+ * How many people are on the map, for anything outside the site that shows the
+ * count. It comes from the same cache as the map, so it changes the moment a
+ * tag is added or removed.
  */
 export async function GET() {
   try {
-    return Response.json(
-      { people: await countPins() },
-      { headers: { "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600" } },
-    );
+    return Response.json({ people: await cachedPinCount() }, { headers: UNCACHED });
   } catch (cause) {
     return failureResponse(cause);
   }

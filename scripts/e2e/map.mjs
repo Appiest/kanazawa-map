@@ -54,19 +54,18 @@ export async function postGathering(page) {
 
 /**
  * Opens another person's card through the invisible keyboard buttons over each
- * pin. The pin list is cached at the edge for a minute and served stale for up
- * to five more while it refreshes, so a new tag can take a while to appear;
- * the map is reloaded until it does. A group in the way is opened until the
- * person's own button shows.
+ * pin. A new tag clears the pin cache, so it should be there on the first load;
+ * the test allows one more reload before calling it a failure, and says how
+ * long the tag took to appear. A group in the way is opened until the person's
+ * own button shows.
  */
-export async function openPersonCard(page, name, { waitMs = 7 * 60 * 1000 } = {}) {
-  const until = Date.now() + waitMs;
-  while (Date.now() < until) {
+export async function openPersonCard(page, name, { tries = 2 } = {}) {
+  const started = Date.now();
+  for (let attempt = 1; attempt <= tries; attempt += 1) {
     await page.goto(page.url().split("?")[0], { waitUntil: "load" });
-    if (await reachPerson(page, name)) return;
-    await page.waitForTimeout(20000);
+    if (await reachPerson(page, name)) return `found on load ${attempt}, after ${Math.round((Date.now() - started) / 1000)} s`;
   }
-  throw new Error(`${name} did not appear on the map within ${Math.round(waitMs / 60000)} minutes`);
+  throw new Error(`${name} was not on the map after ${tries} loads`);
 }
 
 /** Zooms the map out one step from the keyboard, the way a person using only a keyboard would. */

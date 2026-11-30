@@ -24,6 +24,7 @@ import { usePinInteractions } from "./usePinInteractions";
 import { useOrientToViewer } from "./useOrientToViewer";
 import { usePinSource } from "./usePinSource";
 import { useInterestFilter } from "./useInterestFilter";
+import { useLivePins } from "./useLivePins";
 import { useMarkerVisibility, type Shown } from "./useMarkerVisibility";
 import type { SignInControl } from "./useSignIn";
 import { useVisiblePins } from "./useVisiblePins";
@@ -113,6 +114,7 @@ export default function MapCanvas({ anchors, shown, session, variant }: Props) {
   const map = useMapInstance(container, isEmbed);
   const filter = useInterestFilter();
   const { count, error, layersReady, refresh } = usePinSource(map, anchors, filter.selected);
+  useLivePins(refresh, layersReady);
   const mine = useMyPin(token, refresh);
   const mySeq = mine.state.status === "mine" ? mine.state.pin.seq : null;
   const { selected, openPin, dismiss, managing, setManaging } = useOpenPin(mySeq, !isEmbed);
