@@ -30,6 +30,21 @@ async function expandCluster(map: MapLibreMap, event: MapLayerMouseEvent) {
   });
 }
 
+/** The share of the map's height a pin may sit above before the card that opens at the bottom could cover it. */
+const CLEAR_OF_CARD = 0.4;
+/** Where an opened pin is brought to, as a share of the map's height from the top. */
+const ABOVE_CARD = 0.28;
+
+/** Cards open centred on the bottom edge, so a pin low on the map is brought up above where its card will sit. */
+function keepAboveCard(map: MapLibreMap, event: MapLayerMouseEvent) {
+  const feature = event.features?.[0];
+  if (feature?.geometry.type !== "Point") return;
+  const height = map.getContainer().clientHeight;
+  const pin = map.project(feature.geometry.coordinates as [number, number]);
+  if (pin.y < height * CLEAR_OF_CARD) return;
+  map.panBy([0, pin.y - height * ABOVE_CARD], { duration: cameraDuration(360) });
+}
+
 type Handlers = {
   onSelect: (seq: number) => void;
   onPrefetch: (seq: number) => void;
@@ -54,7 +69,9 @@ export function usePinInteractions(
 
     const openPin = (event: MapLayerMouseEvent) => {
       const seq = readSeq(event);
-      if (seq !== null) onSelect(seq);
+      if (seq === null) return;
+      onSelect(seq);
+      keepAboveCard(map, event);
     };
 
     const prefetchPin = (event: MapLayerMouseEvent) => {

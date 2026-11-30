@@ -95,7 +95,15 @@ function MapControls({ variant, sessionKnown, ...full }: ControlsProps) {
   if (!sessionKnown) return null;
   if (variant.kind === "full") return <FullMapControls {...full} signIn={variant.signIn} />;
   const { status } = full.mine.state;
-  return <EmbedControls signedIn={full.signedIn} onMap={status === "unknown" ? null : status === "mine"} />;
+  return (
+    <EmbedControls
+      signedIn={full.signedIn}
+      onMap={status === "unknown" ? null : status === "mine"}
+      inPage={variant.inPage === true}
+      cardOpen={full.cardOpen}
+      onOpenPanel={full.onOpenPanel}
+    />
+  );
 }
 
 export default function MapCanvas({ anchors, shown, session, variant }: Props) {
@@ -158,6 +166,7 @@ export default function MapCanvas({ anchors, shown, session, variant }: Props) {
         onChanged={refresh}
         onPostGathering={post}
         onOpenPanel={dismiss}
+        cardOpen={selected !== null}
       />
     </div>
   );

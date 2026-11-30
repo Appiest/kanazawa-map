@@ -1,12 +1,21 @@
-import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import { FormSheet } from "@/components/site/forms/parts";
+import { CopyEmail } from "@/components/site/CopyEmail";
 import { Reveal } from "@/components/site/Reveal";
-import { ButtonLink } from "@/components/ui/Button";
 import { YOUR_STORY } from "@/lib/site/influencer";
-import { CONTACT_EMAIL } from "@/lib/site/links";
+import { VideoForm } from "./VideoForm";
+
+/** Until the video bucket is set up, the video goes by email, with the address ready to copy. */
+function EmailInstead() {
+  return (
+    <div className="space-y-2">
+      <p className="type-body">{YOUR_STORY.emailInstead}</p>
+      <CopyEmail tone="paper" subject={YOUR_STORY.emailSubject} />
+    </div>
+  );
+}
 
 /** The sheet hangs by a string from the edge of the band above it. */
-function Steps() {
+function Steps({ uploadsReady }: { uploadsReady: boolean }) {
   return (
     <FormSheet hung>
       <h3 className="type-heading text-text-primary">{YOUR_STORY.stepsHeading}</h3>
@@ -16,23 +25,15 @@ function Steps() {
           <li key={prompt}>{prompt}</li>
         ))}
       </ul>
-      <p className="type-body mt-5">
-        {YOUR_STORY.send.before}
-        <a href={YOUR_STORY.mailto} className="text-link font-medium text-text-primary">
-          {CONTACT_EMAIL}
-        </a>
-        {YOUR_STORY.send.after}
-      </p>
-      <ButtonLink href={YOUR_STORY.mailto} variant="brand" className="mt-7">
-        <EnvelopeSimpleIcon size={18} weight="bold" aria-hidden />
-        Email your video
-      </ButtonLink>
-      <p className="type-note mt-5 text-text-secondary">{YOUR_STORY.agreement}</p>
+      <div className="mt-8 border-t-(length:--rule) border-separator pt-7">
+        {uploadsReady ? <VideoForm /> : <EmailInstead />}
+      </div>
+      <p className="type-note mt-6 text-text-secondary">{YOUR_STORY.hashtags}</p>
     </FormSheet>
   );
 }
 
-export function YourStory() {
+export function YourStory({ uploadsReady }: { uploadsReady: boolean }) {
   return (
     <section className="site-section relative pt-10">
       <div className="site-container relative grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -44,7 +45,7 @@ export function YourStory() {
             ))}
           </div>
         </Reveal>
-        <Steps />
+        <Steps uploadsReady={uploadsReady} />
       </div>
     </section>
   );

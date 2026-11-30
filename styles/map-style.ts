@@ -65,6 +65,8 @@ function withSoftHalo(layer: LayerSpecification): LayerSpecification {
  * shades evenly where separate stepped lines would pile into a smudge.
  */
 const SHALLOWS = { width: 16, blur: 13, opacity: 0.24 };
+/** Shallows belong to a coast. Around a reservoir, a marsh or a river they turn into blurred blots. */
+const OPEN_SEA: FilterSpecification = ["all", ["==", "$type", "Polygon"], ["in", "kind", "ocean", "sea"]];
 /** Polygon rings in the tiles run clockwise on screen, so a negative offset lands on the water side of the shore. */
 const TOWARD_WATER = -1;
 
@@ -74,6 +76,7 @@ function shoreLayers(): LayerSpecification[] {
   return [
     {
       ...water,
+      filter: OPEN_SEA,
       id: "water_shallows",
       type: "line",
       layout: { "line-join": "round" },

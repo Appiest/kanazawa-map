@@ -13,3 +13,12 @@ export const SITE = {
     "Your name and city or region show on the map. Your email is never shown to anyone. People " +
     "reach you through the map, and you choose whether to reply. You can take yourself off at any time.",
 };
+
+/** What joining the map lets somebody do, shown before they sign in. Each has its own mark. */
+export const JOIN_PERKS = [
+  { mark: "person", label: "Add your tag" },
+  { mark: "event", label: "Post gatherings" },
+  { mark: "message", label: "Message people" },
+] as const;
+
+export type JoinPerkMark = (typeof JOIN_PERKS)[number]["mark"];

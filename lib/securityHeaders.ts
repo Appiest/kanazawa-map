@@ -21,9 +21,16 @@ function supabaseOrigins(): string[] {
   return origin ? [origin, origin.replace(/^http/, "ws")] : [];
 }
 
+/** The R2 address browsers send video parts to, when video uploads are set up. See lib/site/videos/storage.ts. */
+function videoStorageOrigin(): string | null {
+  const account = process.env.VIDEO_R2_ACCOUNT_ID;
+  if (!account) return null;
+  return originOf(process.env.VIDEO_R2_ENDPOINT ?? `https://${account}.r2.cloudflarestorage.com`);
+}
+
 function connectSources(): string {
-  const tileOrigin = originOf(process.env.NEXT_PUBLIC_TILE_URL);
-  return ["'self'", ...supabaseOrigins(), ...(tileOrigin ? [tileOrigin] : [])].join(" ");
+  const extra = [originOf(process.env.NEXT_PUBLIC_TILE_URL), videoStorageOrigin()].filter((origin) => origin !== null);
+  return ["'self'", ...supabaseOrigins(), ...extra].join(" ");
 }
 
 function scriptSources(isDev: boolean): string {

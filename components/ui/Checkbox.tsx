@@ -7,10 +7,11 @@ type Props = {
   detail?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  required?: boolean;
 };
 
 /** A native checkbox, so keyboard, grouping and announcement come for free. */
-export function Checkbox({ label, detail, checked, onChange }: Props) {
+export function Checkbox({ label, detail, checked, onChange, required }: Props) {
   const detailId = useId();
 
   return (
@@ -22,6 +23,7 @@ export function Checkbox({ label, detail, checked, onChange }: Props) {
       <input
         type="checkbox"
         checked={checked}
+        required={required}
         onChange={(event) => onChange(event.target.checked)}
         aria-describedby={detail ? detailId : undefined}
         className="mt-0.5 size-4 shrink-0 accent-paper-900"

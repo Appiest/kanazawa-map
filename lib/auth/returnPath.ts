@@ -16,9 +16,13 @@ export function safeReturnPath(value: string | null | undefined, origin: string)
   }
 }
 
-/** The address a sign-in email links back to: the map, plus where to go next. */
+/**
+ * The address a sign-in email links back to: the map, ready to place a tag,
+ * plus where to go next when somebody signed in for another reason.
+ */
 export function signInRedirect(origin: string, returnTo: string | null): string {
-  const map = `${origin}${countsPath("/map")}`;
+  const params = new URLSearchParams({ place: "1" });
   const next = safeReturnPath(returnTo, origin);
-  return next ? `${map}?next=${encodeURIComponent(next)}` : map;
+  if (next) params.set("next", next);
+  return `${origin}${countsPath("/map")}?${params}`;
 }

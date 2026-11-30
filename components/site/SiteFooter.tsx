@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, DESCRIPTOR, GET_INVOLVED, NAV, ORGANIZATION, SUPPORT } from "@/lib/site/links";
+import { DESCRIPTOR, GET_INVOLVED, NAV, ORGANIZATION, SUPPORT } from "@/lib/site/links";
 import { SocialLinks } from "./SocialLinks";
 import { TagRow } from "./TagRow";
+import { CopyEmail } from "@/components/site/CopyEmail";
 
 const FOOTER_LINKS = [...NAV, GET_INVOLVED, SUPPORT];
 
@@ -30,9 +31,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <div>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-link text-lg text-frame-text hover:text-glow">
-            {CONTACT_EMAIL}
-          </a>
+          <CopyEmail className="text-lg" />
           <SocialLinks className="mt-3 -ml-2.5" />
         </div>
       </div>

@@ -4,7 +4,6 @@ import judy from "@/assets/site/influencer/judy.jpg";
 import kiyomiMitsuda from "@/assets/site/influencer/kiyomi-mitsuda.jpg";
 import mike from "@/assets/site/influencer/mike.jpg";
 import type { Run } from "./home";
-import { CONTACT_EMAIL } from "./links";
 
 /** The My Immigrant Influencer page, as Nikkei Nexus wrote it. */
 export const SERIES = {
@@ -66,15 +65,11 @@ export const YOUR_STORY = {
     "What did they pass down to you — a value, a memory, a way of moving through the world?",
     "How does their story push you forward today?",
   ],
-  send: {
-    before: "Post and send your video file to ",
-    after:
-      " with your name and your handle/platform if you'd like to be tagged. We will be posting a few of these " +
-      "on our site/social handles. Leverage relevant hashtags #NikkeiNexus #StandingOnTheirShoulders " +
-      "#ImmigrantInfluencer #AAPI",
-  },
-  mailto: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("My Immigrant Influencer video")}`,
+  /** Under the form, for anyone who also posts the video on their own accounts. */
+  hashtags: "Posting it yourself too? Use #NikkeiNexus #StandingOnTheirShoulders #ImmigrantInfluencer #AAPI.",
+  /** When uploads are not open, the video goes by email instead. */
+  emailInstead: "Email the video to us with your name, and your handle if you would like to be tagged.",
+  emailSubject: "My Immigrant Influencer video",
   agreement:
-    "By submitting, you give Nikkei Nexus permission to post and share your video across our platforms and " +
-    "website. You'll be credited by name.",
+    "Nikkei Nexus can post your video on its website and social accounts, and will credit you by name.",
 };

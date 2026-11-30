@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { SITE } from "@/lib/content";
 import { useEscapeKey } from "@/lib/useEscapeKey";
+import { JoinPerks } from "@/components/map/JoinPerks";
 
 /** Signing in from the map itself, so nobody has to leave it to join. */
 export function SignInPanel({ returnTo, onClose }: { returnTo: string | null; onClose: () => void }) {
@@ -19,6 +20,7 @@ export function SignInPanel({ returnTo, onClose }: { returnTo: string | null; on
           <XIcon size={18} aria-hidden />
         </Button>
       </div>
+      <JoinPerks layout="columns" className="mt-3 mb-5 rounded-control bg-bg-page px-2 py-3" />
       <SignInForm returnTo={returnTo} />
       <p className="mt-4 border-t border-separator pt-3 text-sm leading-relaxed text-text-secondary">
         {SITE.privacy}
