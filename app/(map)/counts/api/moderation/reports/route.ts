@@ -8,6 +8,7 @@ import {
 } from "@/lib/moderation/repository";
 import { failureResponse, RequestFailure } from "@/lib/server/failure";
 import { bearerToken, readJson } from "@/lib/server/request";
+import { pinsChanged } from "@/lib/pins/cached";
 
 /**
  * Both verbs answer the same way to somebody who is not a moderator, so this
@@ -44,7 +45,10 @@ export async function POST(request: Request) {
 
     const taken = parsed.data;
     if (taken.action === "dismiss") await dismissReport(token, taken.reportId);
-    else await removePin(token, taken.seq, taken.ban);
+    else {
+      await removePin(token, taken.seq, taken.ban);
+      pinsChanged();
+    }
     return Response.json({ done: true });
   } catch (cause) {
     return failureResponse(cause);

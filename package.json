@@ -13,7 +13,8 @@
     "prebuild": "node scripts/copy-map-worker.mjs && node scripts/build-glyphs.mjs",
     "tokens": "node scripts/generate-tokens.ts",
     "setup": "node scripts/copy-map-worker.mjs && node scripts/build-glyphs.mjs",
-    "check:db": "node scripts/check-migrations.mjs"
+    "check:db": "node scripts/check-migrations.mjs",
+    "e2e": "node --env-file-if-exists=.env.local scripts/e2e/run.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -38,6 +39,7 @@
     "eslint": "^9.20.0",
     "eslint-config-next": "^16.4.2",
     "fontnik": "^0.7.7",
+    "playwright-core": "^1.65.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.0"
   }

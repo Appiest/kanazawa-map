@@ -1,4 +1,4 @@
-import { findPinDetails } from "@/lib/pins/repository";
+import { cachedPinDetails, UNCACHED } from "@/lib/pins/cached";
 import { failureResponse } from "@/lib/server/failure";
 
 const MAX_SEQS = 80;
@@ -19,8 +19,8 @@ export async function GET(request: Request) {
 
   try {
     return Response.json(
-      { pins: await findPinDetails(seqs) },
-      { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } },
+      { pins: await cachedPinDetails([...seqs].sort((a, b) => a - b)) },
+      { headers: UNCACHED },
     );
   } catch (cause) {
     return failureResponse(cause);

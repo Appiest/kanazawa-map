@@ -56,7 +56,7 @@ export function MapHeader(props: Props) {
   const status = statusMessage(props);
 
   return (
-    <header className="pointer-events-none absolute top-4 left-4 z-10 max-w-[min(19rem,calc(100vw-7rem))] sm:top-6 sm:left-6">
+    <header className="map-title pointer-events-none absolute top-4 left-4 z-10 max-w-[min(19rem,calc(100vw-7rem))] sm:top-6 sm:left-6">
       <Heading mode={props.heading} />
       {/* The region stays in the document so a later message is announced.
           Swapping the element in and out can leave a screen reader silent. */}

@@ -2,6 +2,7 @@ import { deleteOwnPin, findOwnPin, saveHandles } from "@/lib/pins/mine";
 import { handleSettingsSchema } from "@/lib/pins/schemas";
 import { failureResponse } from "@/lib/server/failure";
 import { readJson, requireToken } from "@/lib/server/request";
+import { pinsChanged } from "@/lib/pins/cached";
 
 const PRIVATE = { "Cache-Control": "private, no-store" };
 
@@ -24,6 +25,7 @@ export async function PATCH(request: Request) {
     }
 
     await saveHandles(token, parsed.data);
+    pinsChanged();
     return Response.json({ saved: true });
   } catch (cause) {
     return failureResponse(cause);
@@ -33,6 +35,7 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   try {
     await deleteOwnPin(requireToken(request));
+    pinsChanged();
     return Response.json({ removed: true });
   } catch (cause) {
     return failureResponse(cause);

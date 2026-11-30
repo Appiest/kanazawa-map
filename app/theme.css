@@ -272,6 +272,29 @@ body {
     position: absolute;
   }
 
+  /* The map's title and status sit on the paper like a printed legend: a soft
+     pool of the land colour behind them, and the same halo the map's own labels
+     wear, so a street name never runs through the words. */
+  .map-title {
+    text-shadow:
+      0 0 2px var(--color-land-100),
+      0 0 6px var(--color-land-100),
+      0 0 12px var(--color-land-100);
+  }
+
+  .map-title::before {
+    background: radial-gradient(
+      ellipse 100% 100% at 0% 0%,
+      color-mix(in oklab, var(--color-land-100) 97%, transparent) 64%,
+      transparent 100%
+    );
+    content: "";
+    inset: -1.5rem -4.5rem -2.75rem -1.5rem;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+
   /* A link inside running text. */
   .text-link {
     text-decoration-line: underline;
