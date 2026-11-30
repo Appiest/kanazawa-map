@@ -86,6 +86,14 @@ Every action on the map lives in one dock centred on its bottom edge, and
 every panel opens in the same place. A sign-in email lands on the full map
 with `?place=1`, which starts placing a tag for somebody who has none.
 
+`npm run e2e` tests the live site end to end in Chrome (`E2E_BASE_URL` points
+it elsewhere). Without `SUPABASE_SERVICE_ROLE_KEY` it runs only the signed-out
+checks, which write nothing. With the key in `.env.local`, it also makes two
+throwaway accounts on Resend's test inbox, signs each in, places both tags,
+posts a gathering, sends a message between them, and deletes both accounts.
+Reading a real sign-in email, the robot check on the video form and the
+moderation queue stay manual.
+
 To show the map on a page of the website, render `LiveMap` from
 `components/site/counts/LiveMap.tsx`. It loads the map only when the page
 scrolls near it. To show the map on some other site, use an iframe:
