@@ -24,6 +24,6 @@ cat > "$rules" <<JSON
 {"rules":[{"allowed":{"origins":[${origins%,}],"methods":["PUT"],"headers":["content-type"]},"exposeHeaders":["ETag"],"maxAgeSeconds":3600}]}
 JSON
 
-npx wrangler r2 bucket create "$bucket"
-npx wrangler r2 bucket cors set "$bucket" --file "$rules" --force
-npx wrangler r2 bucket lifecycle add "$bucket" abandoned-uploads --abort-multipart-days 1 --force
+npx --yes wrangler@4 r2 bucket create "$bucket"
+npx --yes wrangler@4 r2 bucket cors set "$bucket" --file "$rules" --force
+npx --yes wrangler@4 r2 bucket lifecycle add "$bucket" abandoned-uploads --abort-multipart-days 1 --force
