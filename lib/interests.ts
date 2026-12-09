@@ -24,6 +24,8 @@ export const INTERESTS = [
   { id: "gardens", label: "Gardens and bonsai" },
   { id: "festivals", label: "Festivals" },
   { id: "film", label: "Film and books" },
+  { id: "volunteer", label: "Community volunteer" },
+  { id: "networking", label: "Professional networking" },
 ] as const;
 
 export type InterestId = (typeof INTERESTS)[number]["id"];

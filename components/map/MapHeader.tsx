@@ -42,7 +42,7 @@ function Heading({ mode }: { mode: MapHeading }) {
   return (
     <>
       <h1 className="text-lg font-semibold text-text-primary">{APP_NAME}</h1>
-      <p className="mt-0.5 text-sm leading-snug text-text-secondary">{SITE.tagline}</p>
+      <p className="mt-0.5 text-sm leading-snug text-text-secondary">{SITE.motto}</p>
     </>
   );
 }

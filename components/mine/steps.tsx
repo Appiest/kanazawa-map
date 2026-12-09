@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { TagPicker } from "@/components/ui/TagPicker";
-import { CONNECTIONS, type ConnectionId } from "@/lib/connections";
+import type { ConnectionId } from "@/lib/connections";
+import { ConnectionPicker } from "@/components/ui/ConnectionPicker";
 import { ConnectionLine } from "@/components/ui/ConnectionLine";
 import { INTERESTS, type InterestId } from "@/lib/interests";
 import type { ChosenPrecision, OwnPin } from "@/lib/pins/types";
@@ -93,11 +94,10 @@ function EditFields({
         required
         maxLength={60}
       />
-      <TagPicker
+      <ConnectionPicker
         legend="How you are connected to Japan"
-        options={CONNECTIONS}
         selected={values.connections}
-        onToggle={(id) => onChange({ connections: toggled(values.connections, id) })}
+        onChange={(connections) => onChange({ connections })}
       />
       <TagPicker
         legend="What you are into"
@@ -202,7 +202,7 @@ export function MoveStep({
     <>
       <h2 className="text-xl font-semibold text-text-primary">Move your tag</h2>
       <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-text-body">
-        Move the map until the tag sits where you want to be found.
+        Drag your tag, or tap the map, to where you want to be found.
       </p>
       <p className="mt-3 border-t border-separator pt-3 text-sm text-text-secondary">
         {MOVE_LANDS_ON[level]}

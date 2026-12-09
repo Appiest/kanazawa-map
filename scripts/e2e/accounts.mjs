@@ -2,9 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Two throwaway accounts on Resend's test inbox. Mail sent to them is accepted
- * and dropped, so a message between them costs no real person an email and
- * never bounces. They are made fresh for each run and deleted at the end,
- * which removes their pins, gatherings and messages with them.
+ * and dropped, so it never bounces, and an event they post does not email the
+ * Nikkei Nexus admins. They are made fresh for each run and deleted at the
+ * end, which removes their pins and events with them.
  */
 export const PEOPLE = {
   a: { email: "delivered+nikkei-e2e-a@resend.dev", name: "E2E Tester A" },

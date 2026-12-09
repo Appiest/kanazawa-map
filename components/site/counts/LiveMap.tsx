@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { MarkerGlyph } from "@/components/ui/MarkerGlyph";
+import { SakuraBranch } from "@/components/ui/Sakura";
 import { useNearViewport } from "@/components/site/useNearViewport";
 import type { AnchorPlace } from "@/lib/pins/types";
 
@@ -25,8 +26,11 @@ export function LiveMap({ anchors, className = "" }: { anchors: AnchorPlace[]; c
   const { ref, near } = useNearViewport<HTMLDivElement>();
 
   return (
-    <div ref={ref} className={`relative isolate overflow-hidden rounded-sheet bg-bg-page text-text-body shadow-2xl ${className}`}>
-      {near ? <InlineMap anchors={anchors} /> : <Paper />}
+    <div className={`relative ${className}`}>
+      <div ref={ref} className="relative isolate h-full overflow-hidden rounded-sheet bg-bg-page text-text-body shadow-2xl">
+        {near ? <InlineMap anchors={anchors} /> : <Paper />}
+      </div>
+      <SakuraBranch className="pointer-events-none absolute -top-10 -right-4 z-10 w-48 sm:-right-8 sm:w-72" />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { authorizedFetch, jsonBody, readFailure } from "@/lib/http/client";
+import { authorizedFetch, readFailure } from "@/lib/http/client";
 import type { ContactHandles } from "@/lib/pins/types";
 
 export type HandlesState =
@@ -49,11 +49,4 @@ export function usePinHandles(seq: number | null, signedIn: boolean): HandlesSta
 
   if (seq === null || !signedIn) return HIDDEN;
   return answer?.seq === seq ? answer.state : { status: "loading" };
-}
-
-/** Sends one note through the relay. Throws the server's own words on failure. */
-export async function sendMessage(seq: number, message: string): Promise<void> {
-  const response = await authorizedFetch(`/pins/${seq}/message`, jsonBody({ message }, { method: "POST" }));
-  if (response?.ok) return;
-  throw new Error((await readFailure(response, "Your message did not send. Try again in a moment.")).message);
 }

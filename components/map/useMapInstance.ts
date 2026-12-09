@@ -5,8 +5,9 @@ import { AttributionControl, Map as MapLibreMap, addProtocol, setWorkerUrl } fro
 import { Protocol } from "pmtiles";
 import { buildMapStyle } from "@/styles/map-style";
 import { INITIAL_BOUNDS, MAX_BOUNDS } from "@/lib/config";
-import type { MarkerKind } from "@/styles/markers";
+import { MAP_MARKER_SCALE, type MarkerKind } from "@/styles/markers";
 import { renderMarker } from "./pin-icons";
+import { renderSeigaiha, SEIGAIHA_IMAGE } from "./seigaiha";
 
 let mapLibreConfigured = false;
 
@@ -25,10 +26,13 @@ function configureMapLibreOnce() {
 
 const MARKER_KINDS: MarkerKind[] = ["person", "person-selected", "place", "event", "cluster"];
 
+const pixelRatioOf = () => Math.min(window.devicePixelRatio || 1, 3);
+
+/** Drawn at the scale they stand at, so they stay sharp rather than being stretched by the map. */
 function addPinImages(map: MapLibreMap) {
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+  const pixelRatio = pixelRatioOf();
   for (const kind of MARKER_KINDS) {
-    if (!map.hasImage(kind)) map.addImage(kind, renderMarker(kind, pixelRatio), { pixelRatio });
+    if (!map.hasImage(kind)) map.addImage(kind, renderMarker(kind, pixelRatio * MAP_MARKER_SCALE), { pixelRatio });
   }
 }
 
@@ -85,8 +89,11 @@ function createMap(container: HTMLDivElement, embedded: boolean): MapLibreMap {
   });
   map.touchZoomRotate.disableRotation();
   // The top-right corner is the one nothing else uses: the header holds the top
-  // left and the dock the bottom edge.
+  // left and the dock the bottom edge. The credits sit low enough in it to clear
+  // the cherry branch that hangs over the frame.
   map.addControl(new AttributionControl({ compact: true }), "top-right");
+  const topRight = map.getContainer().querySelector<HTMLElement>(".maplibregl-ctrl-top-right");
+  if (topRight) topRight.style.top = "3.5rem";
   return map;
 }
 
@@ -104,6 +111,13 @@ export function useMapInstance(container: React.RefObject<HTMLDivElement | null>
 
     const onLoad = () => addPinImages(instance);
     instance.on("load", onLoad);
+    // The sea's pattern is asked for by the style itself, before "load".
+    const onMissingImage = ({ id }: { id: string }) => {
+      if (id === SEIGAIHA_IMAGE && !instance.hasImage(id)) {
+        instance.addImage(id, renderSeigaiha(pixelRatioOf()), { pixelRatio: pixelRatioOf() });
+      }
+    };
+    instance.on("styleimagemissing", onMissingImage);
 
     if (process.env.NODE_ENV === "development") {
       (window as unknown as { __map?: MapLibreMap }).__map = instance;
@@ -111,6 +125,7 @@ export function useMapInstance(container: React.RefObject<HTMLDivElement | null>
 
     return () => {
       instance.off("load", onLoad);
+      instance.off("styleimagemissing", onMissingImage);
       instance.remove();
       mapRef.current = null;
       setMap(null);

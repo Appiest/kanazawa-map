@@ -18,20 +18,16 @@ export class RequestFailure extends Error {
 
 export const GENERIC = "Something went wrong on our side. Try again in a moment.";
 
-/** The reasons raised by the functions in supabase/migrations/0006. */
+/** The reasons raised by the functions in supabase/migrations/0006 and 0008. */
 const DATABASE_REASONS: Record<string, { status: number; message: string }> = {
   not_signed_in: { status: 401, message: "Sign in first." },
   account_banned: { status: 403, message: "This account can no longer make changes on the map." },
-  needs_own_pin: { status: 409, message: "Add your own pin first, so people can see who is getting in touch." },
+  needs_own_pin: { status: 409, message: "Add your own pin first." },
   pin_not_found: { status: 404, message: "That pin is no longer on the map." },
-  own_pin: { status: 400, message: "That is your own pin." },
   not_moderator: { status: 404, message: "Not available." },
   quota_exceeded: { status: 429, message: "That is more than one account can do in a day. Try again tomorrow." },
-  quota_exceeded_recipient: {
-    status: 429,
-    message: "You have written to this person a few times today. Give them a chance to reply.",
-  },
-  gathering_time: { status: 400, message: "Pick a time in the next 60 days." },
+  gathering_time: { status: 400, message: "Pick a time in the next year." },
+  event_not_pending: { status: 409, message: "Another admin already decided on this event." },
   exact_location_refused: { status: 400, message: "Pins go on a city or region, never an exact spot." },
   invalid_input: { status: 400, message: "Check the details and try again." },
   signups_paused: { status: 429, message: "A lot of people signed up today. Try again tomorrow, or email us." },

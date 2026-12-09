@@ -13,8 +13,9 @@ export function apiPath(path: string): string {
   return countsPath(`/api${path}`);
 }
 
+/** Where this app answers. It differs from the host website while that site's domain still points elsewhere. */
 export function publicOrigin(): string {
-  const origin = process.env.NEXT_PUBLIC_HOST_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_HOST_URL ?? "";
   return origin.replace(/\/+$/, "");
 }
 

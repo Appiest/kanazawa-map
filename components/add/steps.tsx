@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/Button";
 import { Choice, type Option } from "@/components/ui/Choice";
 import { TagPicker } from "@/components/ui/TagPicker";
 import { INTERESTS, MIN_INTERESTS, type InterestId } from "@/lib/interests";
-import { CONNECTIONS, MIN_CONNECTIONS, type ConnectionId } from "@/lib/connections";
+import { MIN_CONNECTIONS, type ConnectionId } from "@/lib/connections";
+import { ConnectionPicker } from "@/components/ui/ConnectionPicker";
 import { Field } from "@/components/ui/Field";
+import { ShareButton } from "@/components/map/ShareButton";
 import type { ChosenPrecision } from "@/lib/pins/types";
 import type { Surroundings } from "./usePlacement";
 
@@ -25,7 +27,7 @@ export function PlacementStep({
     <>
       <h2 className="text-xl font-semibold text-text-primary">Put yourself on the map</h2>
       <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-text-body">
-        Move the map until the tag sits where you want to be found.
+        Drag your tag, or tap the map, to where you want to be found.
       </p>
       <p className="mt-3 border-t border-separator pt-3 text-sm text-text-secondary">
         Nobody sees this spot. Your tag goes on the middle of your city or region, whichever you
@@ -47,12 +49,12 @@ export function PlacementStep({
 
 export function ConnectionStep({
   selected,
-  onToggle,
+  onChange,
   onBack,
   onNext,
 }: {
-  selected: readonly string[];
-  onToggle: (id: ConnectionId) => void;
+  selected: readonly ConnectionId[];
+  onChange: (next: ConnectionId[]) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
@@ -69,8 +71,8 @@ export function ConnectionStep({
       <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-text-body">
         Pick all that are true. This shows on your pin.
       </p>
-      <div className="mt-4">
-        <TagPicker legend="Your connection" options={CONNECTIONS} selected={selected} onToggle={onToggle} />
+      <div className="mt-4 max-h-[52vh] overflow-y-auto pr-1">
+        <ConnectionPicker legend="Your connection" selected={selected} onChange={onChange} />
       </div>
       <StepActions primary="Next" disabled={!enough} onBack={onBack} backLabel="Move my tag" missing={enough ? null : "Pick at least one"} />
     </form>
@@ -292,10 +294,12 @@ export function DoneStep({ name, onClose }: { name: string; onClose: () => void 
         You are on the map
       </h2>
       <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-text-body">
-        Welcome, {name}. Open a nearby tag to see who else is around.
+        Welcome, {name}. Open a nearby tag to see who else is around. The more of us on the map, the
+        better the count, so pass it on to friends and family.
       </p>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button onClick={onClose}>Look around</Button>
+        <ShareButton />
       </div>
     </>
   );

@@ -28,10 +28,12 @@ npm run check:db   # migrations + security checks on an in-process Postgres
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel | Anon key. It can only read `public.map_pins` and call the member functions. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Vercel, server only | Used for the message relay, moderator emails, sign-in bans and the digest. |
-| `NEXT_PUBLIC_HOST_URL` | Vercel | The public address, e.g. `https://www.nikkeinexus.org`. Used for email links, Open Graph URLs and the embed's `frame-ancestors`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel, server only | Used for moderator emails, event decisions, sign-in bans and the digest. |
+| `NIKKEI_NEXUS_ADMINS` | Vercel, server only | Comma-separated addresses of the Nikkei Nexus admins who review events. Kept out of the repository, which is public. |
+| `NEXT_PUBLIC_SITE_URL` | Vercel | Where this app answers, e.g. `https://kanazawa-map-ten.vercel.app`. Used for email links and Open Graph URLs. Falls back to `NEXT_PUBLIC_HOST_URL`. |
+| `NEXT_PUBLIC_HOST_URL` | Vercel | The host website, e.g. `https://www.nikkeinexus.org`. Allowed to show the embed in a frame (`frame-ancestors`). |
 | `NEXT_PUBLIC_TILE_URL` | Vercel | Production PMTiles archive. Unset in development. |
-| `RESEND_API_KEY` | Vercel | Sends messages, moderator alerts and the digest. |
+| `RESEND_API_KEY` | Vercel | Sends moderator alerts, event decisions and the digest. |
 | `DIGEST_FROM` | Vercel | The no-reply sender for all mail, e.g. `Nikkei Counts <no-reply@nikkeinexus.org>`. |
 | `CRON_SECRET` | Vercel | Vercel Cron sends it as `Authorization: Bearer …` to `/counts/api/digest`. `DIGEST_SECRET` still works as a fallback. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Vercel | Shows a Cloudflare Turnstile check on the sign-in form. The matching secret key goes in Supabase, not here. |
@@ -52,7 +54,7 @@ prefix is set once, in `lib/paths.ts`.
 | `/support-us` | The "Stay in touch" form. |
 | `/immigrantinfluencer` | The My Immigrant Influencer series and its videos. |
 | `/counts` | What Nikkei Counts is, with the live map set into the page. |
-| `/counts/map` | The full map. Anyone can look; signing in adds yourself, messaging and gatherings. |
+| `/counts/map` | The full map. Anyone can look; signing in adds yourself and lets you post events for review. |
 | `/counts/map?signin=1` | Opens the sign-in panel on arrival. |
 | `/counts/map?signin=1&next=/some/page` | After the email link is opened, sends the person on to `/some/page` (same-origin paths only). |
 | `/counts/embed` | The map alone, for an iframe on another page. |
@@ -90,7 +92,8 @@ with `?place=1`, which starts placing a tag for somebody who has none.
 it elsewhere). Without `SUPABASE_SERVICE_ROLE_KEY` it runs only the signed-out
 checks, which write nothing. With the key in `.env.local`, it also makes two
 throwaway accounts on Resend's test inbox, signs each in, places both tags,
-posts a gathering, sends a message between them, and deletes both accounts.
+posts an event for review, opens one card from the other account, and deletes
+both accounts.
 Reading a real sign-in email, the robot check on the video form and the
 moderation queue stay manual.
 
@@ -115,13 +118,12 @@ is the security model:
   `public.map_pins` view (no owner, id or timestamps; coordinates rounded).
 - Every write is a `security definer` function that reads the caller from
   `auth.uid()`, refuses banned accounts and takes from a daily quota under a
-  lock: 30 pin edits, 10 reports, 5 gatherings, 10 messages (3 to the same
-  person), 100 handle lookups and 60 geocoder lookups.
+  lock: 30 pin edits, 10 reports, 5 events, 100 handle lookups, 60 geocoder
+  lookups and 200 address searches.
 - Pins are rounded to two decimals (about a kilometre) by a trigger, and an
   exact pin is refused.
-- Email addresses live only in `auth.users`. Messages go through the server,
-  which records who wrote to whom in `private.contact_messages`. Message text
-  is not stored.
+- Email addresses live only in `auth.users`. Members cannot write to each
+  other through the map.
 
 `0007_website_signups.sql` stores the website's two forms in
 `private.site_signups`. Only the server can add a row, through
@@ -136,9 +138,11 @@ It runs in a transaction that is rolled back.
 
 ## Moderators
 
-Moderators are rows in `public.moderators`; nobody can add themselves. Ask the
-board member to sign in once (so they have an account), then run in the SQL
-editor:
+Moderators are rows in `public.moderators`; nobody can add themselves. The
+Nikkei Nexus admins listed in `NIKKEI_NEXUS_ADMINS` become moderators the first
+time they open `/counts/moderate` signed in with that address, and they get
+every moderator email even before then. To add somebody else, ask them to sign
+in once (so they have an account), then run in the SQL editor:
 
 ```sql
 insert into public.moderators (user_id)
@@ -147,11 +151,13 @@ on conflict do nothing;
 ```
 
 To remove one: `delete from public.moderators where user_id = (select id from auth.users where email = '…');`
+Taking an admin off the list does not remove the row, so do both.
 
-Moderators get an email whenever a pin is reported, and when somebody sends
-five messages inside an hour. They work the queue at `/counts/moderate`, where
-they can remove a pin, or remove it and ban the owner (the ban blocks every
-write and the sign-in itself). To lift a ban:
+Every event waits for review. Moderators get an email when one is posted and
+when a pin is reported. They work the queue at `/counts/moderate`, where they
+approve or turn down events (the poster gets an email either way, with the
+admin's note if they wrote one), and remove a reported pin, or remove it and
+ban the owner (the ban blocks every write and the sign-in itself). To lift a ban:
 
 ```sql
 delete from private.banned_accounts where user_id = '…';

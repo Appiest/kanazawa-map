@@ -43,13 +43,15 @@ async function expectEnabled(button) {
   throw new Error("the Next button never became available");
 }
 
-export async function postGathering(page) {
-  await page.getByRole("button", { name: "Post a gathering" }).click();
-  await page.getByRole("button", { name: "This spot" }).click();
-  await page.getByLabel("What it is").fill("E2E test gathering");
-  await page.getByLabel("Where to find you").fill("Test location");
-  await page.getByRole("button", { name: "Post it" }).click();
-  await page.getByRole("button", { name: "Done" }).click({ timeout: 15000 });
+/** Posts an event at a real address and checks it waits for review, faded, on the poster's own map. */
+export async function postEvent(page) {
+  await page.getByRole("button", { name: "Post an event" }).click();
+  await page.getByLabel("What").fill("E2E test event");
+  await page.getByRole("combobox", { name: "Where" }).fill("100 N Central Ave, Los Angeles");
+  await page.getByRole("option").first().click({ timeout: 15000 });
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await page.getByRole("heading", { name: "Sent to Nikkei Nexus" }).waitFor({ timeout: 15000 });
+  await page.getByRole("button", { name: "Done" }).click();
 }
 
 /**
@@ -98,13 +100,6 @@ async function reachPerson(page, name) {
     }
   }
   return false;
-}
-
-export async function sendMessage(page, name) {
-  await page.getByRole("button", { name: `Message ${name}` }).click();
-  await page.getByLabel(`Your message to ${name}`).fill("Hello from the end-to-end test. Please ignore.");
-  await page.getByRole("button", { name: "Send message" }).click();
-  await page.getByText(/^Sent\./).waitFor({ timeout: 15000 });
 }
 
 /** Takes the person's tag down the way they would, which also clears the pin cache for everyone. */

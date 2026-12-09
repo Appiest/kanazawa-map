@@ -152,7 +152,7 @@ select
   checks.expect_state ('anon cannot read reports', 'select * from public.pin_reports', '42501');
 
 select
-  checks.expect_state ('anon cannot reach the private schema', 'select * from private.contact_messages', '42501');
+  checks.expect_state ('anon cannot reach the private schema', 'select * from private.banned_accounts', '42501');
 
 select
   checks.expect_equal ('anon reads the public view', (select count(*)::text from public.map_pins), '4');
@@ -174,10 +174,10 @@ select
   );
 
 select
-  checks.expect_state ('anon cannot list gatherings', 'select public.upcoming_gatherings()', '42501');
+  checks.expect_state ('anon cannot list events', 'select public.upcoming_events()', '42501');
 
 select
-  checks.expect_state ('anon cannot use the relay', $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000a', 1, 5)$$, '42501');
+  checks.expect_state ('the message relay is gone', $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000a', 1, 5)$$, '42883');
 
 -- ---------------------------------------------------------------------------
 -- Signed in as a, who puts a pin down.
@@ -236,9 +236,6 @@ select
 
 select
   checks.expect_state ('authenticated cannot add a moderator', $$insert into public.moderators (user_id) values ('00000000-0000-0000-0000-00000000000a')$$, '42501');
-
-select
-  checks.expect_state ('authenticated cannot use the relay', $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000a', 1, 5)$$, '42501');
 
 select
   checks.expect_state ('authenticated cannot read moderator emails', 'select public.moderator_emails()', '42501');
@@ -432,7 +429,7 @@ select
   );
 
 -- ---------------------------------------------------------------------------
--- The relay, as the server calls it.
+-- What only the server may call.
 -- ---------------------------------------------------------------------------
 reset role;
 
@@ -440,139 +437,6 @@ select
   checks.claims (null);
 
 set local role service_role;
-
-select
-  checks.expect_equal (
-    'the relay returns the recipient address from auth.users',
-    (
-      select
-        recipient_email
-      from
-        public.claim_contact_message (
-          '00000000-0000-0000-0000-00000000000a',
-          (
-            select
-              seq
-            from
-              public.map_pins
-            where
-              display_name = 'Check B'
-          ),
-          12
-        )
-    ),
-    'b@example.org'
-  );
-
-select
-  public.claim_contact_message (
-    '00000000-0000-0000-0000-00000000000a',
-    (
-      select
-        seq
-      from
-        public.map_pins
-      where
-        display_name = 'Check B'
-    ),
-    12
-  );
-
-select
-  public.claim_contact_message (
-    '00000000-0000-0000-0000-00000000000a',
-    (
-      select
-        seq
-      from
-        public.map_pins
-      where
-        display_name = 'Check B'
-    ),
-    12
-  );
-
-select
-  checks.expect_message (
-    'a fourth message to the same person in a day is refused',
-    $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000a',
-      (select seq from public.map_pins where display_name = 'Check B'), 12)$$,
-    'quota_exceeded_recipient'
-  );
-
-select
-  checks.expect_message (
-    'nobody can message their own pin',
-    $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000a',
-      (select seq from public.map_pins where display_name = 'Check A'), 12)$$,
-    'own_pin'
-  );
-
-select
-  checks.expect_message (
-    'somebody without a pin cannot send',
-    $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000c',
-      (select seq from public.map_pins where display_name = 'Check B'), 12)$$,
-    'needs_own_pin'
-  );
-
-select
-  public.claim_contact_message (
-    '00000000-0000-0000-0000-00000000000a',
-    (
-      select
-        seq
-      from
-        public.map_pins
-      where
-        display_name = 'Check D'
-    ),
-    12
-  );
-
-select
-  checks.expect_equal (
-    'the fifth message inside an hour alerts moderators',
-    (
-      select
-        alert_moderators::text
-      from
-        public.claim_contact_message (
-          '00000000-0000-0000-0000-00000000000a',
-          (
-            select
-              seq
-            from
-              public.map_pins
-            where
-              display_name = 'Check D'
-          ),
-          12
-        )
-    ),
-    'true'
-  );
-
-do $$
-begin
-  perform public.claim_contact_message('00000000-0000-0000-0000-00000000000a',
-    (select seq from public.map_pins where display_name = 'Check D'), 12);
-  for attempt in 1..3 loop
-    perform public.claim_contact_message('00000000-0000-0000-0000-00000000000a',
-      (select seq from public.map_pins where display_name = 'Check E'), 12);
-  end loop;
-  perform public.claim_contact_message('00000000-0000-0000-0000-00000000000a',
-    (select seq from public.map_pins where display_name = 'Check F'), 12);
-end
-$$;
-
-select
-  checks.expect_message (
-    'the 11th message in a day is refused',
-    $$select public.claim_contact_message('00000000-0000-0000-0000-00000000000a',
-      (select seq from public.map_pins where display_name = 'Check F'), 12)$$,
-    'quota_exceeded'
-  );
 
 select
   checks.expect_equal (
@@ -587,7 +451,7 @@ select
   );
 
 -- ---------------------------------------------------------------------------
--- Gatherings.
+-- Events.
 -- ---------------------------------------------------------------------------
 reset role;
 
@@ -598,28 +462,35 @@ set local role authenticated;
 
 select
   checks.expect_message (
-    'a gathering in the past is refused',
-    $$select public.post_gathering('Tea', 'Park', null, -122.27, 37.8, now() - interval '1 day')$$,
+    'an event in the past is refused',
+    $$select public.post_event('Tea', 'Park', null, -122.27, 37.8, now() - interval '1 day')$$,
     'gathering_time'
   );
 
 select
   checks.expect_equal (
-    'the host sees their gathering as theirs',
+    'a new event waits for review, and its host sees it as theirs',
     (
       select
-        mine::text
+        mine::text || ',' || review::text
       from
-        public.post_gathering (
+        public.post_event (
           'Tea',
-          'Lake Merritt',
+          '666 Bellevue Ave, Oakland, CA',
           null,
           -122.26,
           37.80,
           now() + interval '2 days'
         )
     ),
-    'true'
+    'true,pending'
+  );
+
+select
+  checks.expect_equal (
+    'the host sees their own pending event on the map',
+    (select count(*)::text from public.upcoming_events () where title = 'Tea'),
+    '1'
   );
 
 reset role;
@@ -631,35 +502,113 @@ set local role authenticated;
 
 select
   checks.expect_equal (
-    'another member sees it, not as theirs',
+    'nobody else sees an event before it is approved',
+    (select count(*)::text from public.upcoming_events () where title = 'Tea'),
+    '0'
+  );
+
+select
+  checks.expect_message (
+    'a member cannot list events waiting for review',
+    'select * from public.moderation_pending_events()',
+    'not_moderator'
+  );
+
+select
+  checks.expect_message (
+    'a member cannot approve an event',
+    $$select public.moderation_review_event(1, true, null)$$,
+    'not_moderator'
+  );
+
+reset role;
+
+select
+  checks.claims ('00000000-0000-0000-0000-0000000000aa');
+
+set local role authenticated;
+
+select
+  checks.expect_equal (
+    'a moderator sees the waiting event and who posted it',
+    (select host_name from public.moderation_pending_events () where title = 'Tea'),
+    'Check B'
+  );
+
+select
+  checks.expect_equal (
+    'approving returns the poster, so the server can email them',
     (
       select
-        mine::text
-      from
-        public.upcoming_gatherings ()
-      where
-        title = 'Tea'
+        public.moderation_review_event (
+          (select seq from public.moderation_pending_events () where title = 'Tea'),
+          true,
+          null
+        )::text
     ),
+    '00000000-0000-0000-0000-00000000000b'
+  );
+
+select
+  checks.expect_message (
+    'an event cannot be decided twice',
+    $$select public.moderation_review_event((select max(seq) from public.upcoming_events()), false, 'late')$$,
+    'event_not_pending'
+  );
+
+reset role;
+
+select
+  checks.claims ('00000000-0000-0000-0000-00000000000d');
+
+set local role authenticated;
+
+select
+  checks.expect_equal (
+    'another member sees an approved event, not as theirs',
+    (select mine::text from public.upcoming_events () where title = 'Tea'),
     'false'
   );
 
 select
   checks.expect_equal (
-    'nobody can call off somebody else''s gathering',
+    'nobody can call off somebody else''s event',
     (
       select
-        public.cancel_my_gathering (
-          (
-            select
-              seq
-            from
-              public.upcoming_gatherings ()
-            where
-              title = 'Tea'
-          )
-        )::text
+        public.cancel_my_gathering ((select seq from public.upcoming_events () where title = 'Tea'))::text
     ),
     'false'
+  );
+
+select
+  public.post_event ('Turned down', 'Somewhere public', null, -122.27, 37.87, now() + interval '3 days');
+
+reset role;
+
+select
+  checks.claims ('00000000-0000-0000-0000-0000000000aa');
+
+set local role authenticated;
+
+select
+  public.moderation_review_event (
+    (select seq from public.moderation_pending_events () where title = 'Turned down'),
+    false,
+    'Not a public event'
+  );
+
+reset role;
+
+select
+  checks.claims ('00000000-0000-0000-0000-00000000000d');
+
+set local role authenticated;
+
+select
+  checks.expect_equal (
+    'a turned-down event stays off the map, even for its host',
+    (select count(*)::text from public.upcoming_events () where title = 'Turned down'),
+    '0'
   );
 
 -- ---------------------------------------------------------------------------
@@ -692,18 +641,6 @@ select
         public.moderation_open_reports ()
     ),
     '10'
-  );
-
-select
-  checks.expect_equal (
-    'a moderator sees busy senders',
-    (
-      select
-        display_name
-      from
-        public.moderation_busy_senders ()
-    ),
-    'Check A'
   );
 
 select

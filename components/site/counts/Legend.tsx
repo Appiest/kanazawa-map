@@ -2,17 +2,18 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { useEnterView } from "@/components/site/useEnterView";
+import { MarkerPaths } from "@/components/ui/MarkerGlyph";
 import { COUNTS_LEGEND, type LegendScene } from "@/lib/site/counts";
 import { CLUSTER_COUNT_RISE, MARKERS, type MarkerKind } from "@/styles/markers";
 import { hexOf } from "@/styles/palette";
 
 const PLATE = { width: 320, height: 200 };
-const LAND = hexOf("land", 100);
+const LAND = hexOf("land", 50);
 const WATER = hexOf("water", 300);
 const SHORE = hexOf("water", 600);
 const PARK = hexOf("sage", 200);
-const STREET = hexOf("land", 300);
-const AVENUE = hexOf("land", 400);
+const ROAD = hexOf("paper", 50);
+const ROAD_EDGE = hexOf("land", 300);
 const PERSON = hexOf("green", 600);
 
 /** `deep` is a point well inside the water. The stepped shore lines close in on it. */
@@ -89,8 +90,10 @@ function GroundPlan({ ground }: { ground: Ground }) {
       <rect width={PLATE.width} height={PLATE.height} fill={LAND} />
       <path d={ground.park} fill={PARK} />
       <g fill="none" strokeLinecap="round">
-        <path d={ground.streets} stroke={STREET} strokeWidth={2.4} />
-        <path d={ground.avenues} stroke={AVENUE} strokeWidth={3.6} />
+        <path d={ground.streets} stroke={ROAD_EDGE} strokeWidth={4.4} />
+        <path d={ground.avenues} stroke={ROAD_EDGE} strokeWidth={6.4} />
+        <path d={ground.streets} stroke={ROAD} strokeWidth={2.8} />
+        <path d={ground.avenues} stroke={ROAD} strokeWidth={4.6} />
       </g>
       <Water d={ground.water} deep={ground.deep} />
     </>
@@ -132,9 +135,7 @@ function PlantedMarker({ kind, x, y, height, count, order }: Planted & { order: 
   return (
     <g transform={`translate(${x - (shape.width * scale) / 2} ${y - height}) scale(${scale})`}>
       <g className="planted" style={{ "--order": order } as CSSProperties}>
-        {shape.parts.map((part) => (
-          <path key={part.d} d={part.d} fill={part.fill} />
-        ))}
+        <MarkerPaths parts={shape.parts} />
         {count ? <Count scale={scale}>{count}</Count> : null}
       </g>
     </g>
