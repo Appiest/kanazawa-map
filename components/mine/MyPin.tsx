@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { Panel } from "@/components/ui/Panel";
-import { PlacementGhost } from "@/components/add/PlacementGhost";
+import { useDraggableTag, type Position } from "@/components/add/useDraggableTag";
 import { describeSurroundings } from "@/components/add/usePlacement";
 import type { ChosenPrecision, OwnPin } from "@/lib/pins/types";
 import type { useMyPin } from "@/lib/pins/useMyPin";
@@ -41,10 +41,9 @@ function levelOf(pin: OwnPin): ChosenPrecision {
 }
 
 /** Where a moved tag lands: the middle of the same kind of area, wherever that now is. */
-async function areaUnder(map: MapLibreMap | null, level: ChosenPrecision) {
-  const center = map?.getCenter();
-  if (!center) throw new Error("The map is not ready yet");
-  const area = (await describeSurroundings(center.lng, center.lat))[level];
+async function areaUnder(spot: Position | null, level: ChosenPrecision) {
+  if (!spot) throw new Error("The map is not ready yet");
+  const area = (await describeSurroundings(spot.lng, spot.lat))[level];
   if (!area) throw new Error("We could not work out which city that is. Move your tag a little and try again.");
   return area;
 }
@@ -65,6 +64,8 @@ export function MyPin({ pin, map, controls, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEscapeKey(true, onClose);
+  const current = useMemo(() => ({ lng: pin.lng, lat: pin.lat }), [pin.lng, pin.lat]);
+  const tag = useDraggableTag(map, screen === "moving", current);
 
   // Opening "Your pin" should show you where it is, not just describe it.
   useEffect(() => {
@@ -107,7 +108,7 @@ export function MyPin({ pin, map, controls, onClose }: Props) {
   const saveMove = () =>
     run(async () => {
       const level = levelOf(pin);
-      const area = await areaUnder(map, level);
+      const area = await areaUnder(tag.position(), level);
       await controls.saveDetails({
         displayName: pin.displayName,
         neighborhood: area.name,
@@ -129,14 +130,11 @@ export function MyPin({ pin, map, controls, onClose }: Props) {
     }, onClose);
 
   return (
-    <>
-      {screen === "moving" ? <PlacementGhost /> : null}
-      <Panel label={LABELS[screen]} focusKey={screen}>
-        <motion.div key={screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }}>
-          {screenViews({ pin, values, setValues, setScreen, busy, error, onClose, onSignOut: leave, saveEdits, saveMove, confirmRemove })[screen]}
-        </motion.div>
-      </Panel>
-    </>
+    <Panel label={LABELS[screen]} focusKey={screen}>
+      <motion.div key={screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }}>
+        {screenViews({ pin, values, setValues, setScreen, busy, error, onClose, onSignOut: leave, saveEdits, saveMove, confirmRemove })[screen]}
+      </motion.div>
+    </Panel>
   );
 }
 

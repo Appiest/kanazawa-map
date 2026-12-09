@@ -5,6 +5,7 @@ import { Legend } from "@/components/site/counts/Legend";
 import { LiveMap } from "@/components/site/counts/LiveMap";
 import { PeopleCount } from "@/components/site/counts/PeopleCount";
 import { Reveal } from "@/components/site/Reveal";
+import { FallingPetals } from "@/components/ui/Sakura";
 import { APP_NAME } from "@/lib/config";
 import { SITE } from "@/lib/content";
 import { countsPath } from "@/lib/paths";
@@ -19,46 +20,49 @@ export const metadata: Metadata = {
 
 export const revalidate = 300;
 
-function MapActions() {
-  return (
-    <div className="mt-6 flex flex-wrap gap-3">
-      <ActionLink href={countsPath("/map")} variant="onFrameQuiet">
-        Open the full map
-        <ArrowRightIcon size={18} weight="bold" aria-hidden />
-      </ActionLink>
-    </div>
-  );
-}
-
+/**
+ * The introduction and the three plates of the legend come first, so somebody
+ * knows what the map is before they meet it. The map then lies across the
+ * line where the navy turns deeper, with its actions and the privacy note in
+ * the deeper band below.
+ */
 export default async function CountsPage() {
   const people = await peopleOnMap();
 
   return (
     <>
-      <section className="site-container pt-14 lg:pt-20">
-        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-          <div className="max-w-3xl">
-            <h1 className="type-title animate-rise">{APP_NAME}</h1>
-            <p className="type-lede animate-rise mt-5 text-frame-text [animation-delay:120ms]">{SITE.tagline}</p>
+      <section className="relative">
+        <FallingPetals />
+        <div className="site-container relative pt-14 lg:pt-20">
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+            <div className="max-w-3xl">
+              <h1 className="type-title animate-rise">{APP_NAME}</h1>
+              <p className="type-lede animate-rise mt-5 text-frame-text [animation-delay:120ms]">{SITE.tagline}</p>
+            </div>
+            <PeopleCount people={people} />
           </div>
-          <PeopleCount people={people} />
-        </div>
-        <LiveMap anchors={listAnchorPlaces()} className="mt-10 h-[72svh] min-h-112" />
-        <MapActions />
-      </section>
-      <section>
-        <Reveal className="site-section site-container pb-12">
-          <p className="type-lede max-w-3xl text-frame-text">{COUNTS_INTRO}</p>
-        </Reveal>
-        <div className="band-split">
-          <div className="site-container">
+          <Reveal className="mt-12 lg:mt-16">
+            <p className="type-lede max-w-3xl text-frame-text-muted">{COUNTS_INTRO}</p>
+          </Reveal>
+          <div className="mt-8 pb-14">
             <Legend />
           </div>
         </div>
-        <div className="site-section bg-frame-deep pt-12">
-          <Reveal className="site-container">
-            <p className="type-body max-w-3xl text-frame-text-muted">{SITE.privacy}</p>
-          </Reveal>
+      </section>
+      <section>
+        <div className="band-split">
+          <div className="site-container">
+            <LiveMap anchors={listAnchorPlaces()} className="h-[72svh] min-h-112" />
+          </div>
+        </div>
+        <div className="site-section bg-frame-deep pt-6">
+          <div className="site-container">
+            <ActionLink href={countsPath("/map")} variant="onFrameQuiet">
+              Open the full map
+              <ArrowRightIcon size={18} weight="bold" aria-hidden />
+            </ActionLink>
+            <p className="type-body mt-10 max-w-3xl text-frame-text-muted">{SITE.privacy}</p>
+          </div>
         </div>
       </section>
     </>

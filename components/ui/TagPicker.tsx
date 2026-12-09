@@ -3,9 +3,11 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import type { Term } from "@/lib/vocabulary";
 
+type Option<Id extends string> = Term<Id> & { readonly detail?: string };
+
 type Props<Id extends string> = {
   legend: string;
-  options: readonly Term<Id>[];
+  options: readonly Option<Id>[];
   selected: readonly string[];
   onToggle: (id: Id) => void;
 };
@@ -39,6 +41,7 @@ export function TagPicker<Id extends string>({ legend, options, selected, onTogg
               />
               {on ? <CheckIcon size={13} weight="bold" aria-hidden /> : null}
               {option.label}
+              {option.detail ? <span className={on ? "text-text-inverse/70" : "text-text-secondary"}>{option.detail}</span> : null}
             </label>
           );
         })}

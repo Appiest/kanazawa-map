@@ -7,8 +7,8 @@
  * Without SUPABASE_SERVICE_ROLE_KEY it runs only the signed-out checks, which
  * write nothing. With the key (in .env.local, never on the command line) it
  * also makes two throwaway accounts on Resend's test inbox, signs each in
- * through a generated sign-in link, places both tags, posts a gathering, sends
- * a message from one to the other, and deletes both accounts at the end.
+ * through a generated sign-in link, places both tags, posts an event for
+ * review, opens one card from the other account, and deletes both accounts at the end.
  *
  * Steps that need a person stay manual: reading a real sign-in email, the robot
  * check on the video form, and the moderation queue.
@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { PEOPLE, adminClient, createTestUser, pinCountFor, removeTestUser, signInLink } from "./accounts.mjs";
-import { openPersonCard, placeTag, postGathering, removeOwnTag, sendMessage, signIn } from "./map.mjs";
+import { openPersonCard, placeTag, postEvent, removeOwnTag, signIn } from "./map.mjs";
 import { publicChecks } from "./public.mjs";
 import { createReport, expect } from "./report.mjs";
 
@@ -94,14 +94,11 @@ async function signedInChecks({ browser, admin, step }) {
 
   const a = await personJourney({
     browser, admin, step, key: "a",
-    extra: (page) => step("A: posts a gathering", () => postGathering(page)),
+    extra: (page) => step("A: posts an event for review", () => postEvent(page)),
   });
   const b = await personJourney({
     browser, admin, step, key: "b",
-    extra: async (page) => {
-      const opened = await step("B: opens A's card on the map", () => openPersonCard(page, PEOPLE.a.name));
-      if (opened) await step("B: sends A a message", () => sendMessage(page, PEOPLE.a.name));
-    },
+    extra: (page) => step("B: opens A's card on the map", () => openPersonCard(page, PEOPLE.a.name)),
   });
 
   await step("the pin list shows both new tags at once", async () => {

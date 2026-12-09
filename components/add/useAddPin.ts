@@ -49,7 +49,7 @@ export function useAddPin(map: MapLibreMap | null, onPlanted: () => void, firstS
   const [details, setDetails] = useState<Details>(EMPTY);
   const [areaError, setAreaError] = useState<string | null>(null);
 
-  const placement = usePlacement(map);
+  const placement = usePlacement(map, step === "placing");
   const planting = usePlanting(
     useCallback(
       (pin: PinDetail) => {
@@ -115,8 +115,7 @@ export function useAddPin(map: MapLibreMap | null, onPlanted: () => void, firstS
     goTo: setStep,
     toggleInterest: (id: InterestId) =>
       setDetails((current) => ({ ...current, interests: toggled(current.interests, id) })),
-    toggleConnection: (id: ConnectionId) =>
-      setDetails((current) => ({ ...current, connections: toggled(current.connections, id) })),
+    setConnections: (connections: ConnectionId[]) => setDetails((current) => ({ ...current, connections })),
     open,
     close,
     locate: placement.locate,

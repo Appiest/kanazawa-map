@@ -11,7 +11,11 @@ export type Gathering = {
   startsAt: string;
   /** Worked out by the database, so the host's account id never leaves it. */
   mine: boolean;
+  /** Only the host ever sees their own event while it is pending. */
+  review: EventReview;
 };
+
+export type EventReview = "pending" | "approved";
 
 export type NewGathering = {
   title: string;
@@ -31,6 +35,7 @@ type Row = {
   lat: number;
   starts_at: string;
   mine: boolean;
+  review: EventReview;
 };
 
 function toGathering(row: Row): Gathering {
@@ -43,19 +48,20 @@ function toGathering(row: Row): Gathering {
     lat: row.lat,
     startsAt: row.starts_at,
     mine: row.mine,
+    review: row.review,
   };
 }
 
-/** What is still ahead, up to 60 days out. Signed-in people only. */
+/** Approved events still ahead, and the caller's own while they wait. Signed-in people only. */
 export async function listUpcoming(accessToken: string): Promise<Gathering[]> {
-  const { data, error } = await callerClient(accessToken).rpc("upcoming_gatherings");
+  const { data, error } = await callerClient(accessToken).rpc("upcoming_events");
   assertNoDatabaseError(error);
   return ((data ?? []) as Row[]).map(toGathering);
 }
 
 export async function createGathering(accessToken: string, input: NewGathering): Promise<Gathering> {
   const { data, error } = await callerClient(accessToken)
-    .rpc("post_gathering", {
+    .rpc("post_event", {
       p_title: input.title,
       p_place: input.place,
       p_note: input.note,

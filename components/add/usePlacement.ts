@@ -2,10 +2,10 @@
 
 import { useCallback, useState } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { cameraDuration } from "@/lib/motion";
 import { authorizedFetch } from "@/lib/http/client";
+import { useDraggableTag, type Position } from "./useDraggableTag";
 
-export type Position = { lng: number; lat: number };
+export type { Position };
 
 export type Area = { name: string; centre: Position };
 
@@ -24,25 +24,28 @@ export async function describeSurroundings(lng: number, lat: number): Promise<Su
   }
 }
 
-/** Where the tag goes: the map centre, steered by hand or by the browser. */
-export function usePlacement(map: MapLibreMap | null) {
+/** Where the tag goes: dragged by hand, tapped onto the map, or found by the browser. */
+export function usePlacement(map: MapLibreMap | null, placing: boolean) {
+  const [lastSpot, setLastSpot] = useState<Position | null>(null);
+  const tag = useDraggableTag(map, placing, lastSpot);
   const [surroundings, setSurroundings] = useState<Surroundings | null>(null);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
 
   /** The spot under the tag is read once, turned into areas, and dropped. */
   const capture = useCallback(async (): Promise<Surroundings> => {
-    if (!map) return UNKNOWN;
+    const spot = tag.position();
+    if (!spot) return UNKNOWN;
     setSurroundings(null);
-    const center = map.getCenter();
-    const found = await describeSurroundings(center.lng, center.lat);
+    setLastSpot(spot);
+    const found = await describeSurroundings(spot.lng, spot.lat);
     setSurroundings(found);
     return found;
-  }, [map]);
+  }, [tag]);
 
   const locate = useCallback(() => {
     if (!map || !navigator.geolocation) {
-      setLocateError("This browser cannot share your location. Move the map instead.");
+      setLocateError("This browser cannot share your location. Drag your tag instead.");
       return;
     }
 
@@ -51,15 +54,15 @@ export function usePlacement(map: MapLibreMap | null) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setLocating(false);
-        map.easeTo({ center: [coords.longitude, coords.latitude], zoom: 14, duration: cameraDuration(900) });
+        tag.moveTo({ lng: coords.longitude, lat: coords.latitude }, 12);
       },
       () => {
         setLocating(false);
-        setLocateError("Could not get your location. Move the map instead.");
+        setLocateError("Could not get your location. Drag your tag instead.");
       },
       { enableHighAccuracy: true, timeout: 8000 },
     );
-  }, [map]);
+  }, [map, tag]);
 
   return { surroundings, capture, locate, locating, locateError };
 }

@@ -3,14 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { ProhibitIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
-import type { BusySender, OpenReport } from "@/lib/moderation/repository";
+import { SignInForm } from "@/components/landing/SignInForm";
+import type { PendingEvent as Pending } from "@/lib/gatherings/review";
+import type { OpenReport } from "@/lib/moderation/repository";
 import { authorizedFetch, jsonBody, readFailure } from "@/lib/http/client";
+import { countsPath } from "@/lib/paths";
+import { useSession } from "@/lib/supabase/useSession";
+import { PendingEvent, type ReviewAction } from "./PendingEvent";
 
-type Queue = { reports: OpenReport[]; busySenders: BusySender[] };
+type Queue = { reports: OpenReport[]; events: Pending[] };
 
 type State = { status: "checking" } | { status: "denied" } | ({ status: "ready" } & Queue);
 
-type Action = { action: "dismiss"; reportId: string } | { action: "remove"; seq: number; ban: boolean };
+type Action = { action: "dismiss"; reportId: string } | { action: "remove"; seq: number; ban: boolean } | ReviewAction;
 
 async function loadQueue(): Promise<State> {
   const response = await authorizedFetch("/moderation/reports");
@@ -70,35 +75,48 @@ function Report({ report, onAct, busy }: { report: OpenReport; onAct: Act; busy:
   );
 }
 
-function BusySenders({ senders, onAct, busy }: { senders: BusySender[]; onAct: Act; busy: boolean }) {
-  if (senders.length === 0) return null;
+function Events({ events, onAct, busy }: { events: Pending[]; onAct: Act; busy: boolean }) {
   return (
-    <section className="mt-10">
-      <h2 className="text-lg font-semibold text-text-primary">Sending a lot of messages</h2>
-      <ul className="mt-4 space-y-3">
-        {senders.map((sender) => (
-          <li key={sender.seq} className="flex flex-wrap items-center gap-3 rounded-sheet bg-bg-surface p-4 shadow-sm">
-            <span className="mr-auto">
-              <span className="block font-medium text-text-primary">
-                {sender.displayName}, {sender.neighborhood}
-              </span>
-              <span className="block text-sm text-text-secondary">{sender.messagesToday} messages in the last day</span>
-            </span>
-            <RemoveButtons seq={sender.seq} onAct={onAct} busy={busy} />
-          </li>
-        ))}
-      </ul>
+    <section>
+      <h2 className="text-lg font-semibold text-text-primary">Events to review</h2>
+      {events.length === 0 ? (
+        <p className="mt-2 text-[0.9375rem] text-text-secondary">No events are waiting.</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {events.map((event) => (
+            <PendingEvent key={event.seq} event={event} busy={busy} onAct={onAct} />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
 
-function useQueue() {
+function Reports({ reports, onAct, busy }: { reports: OpenReport[]; onAct: Act; busy: boolean }) {
+  return (
+    <section className="mt-12">
+      <h2 className="text-lg font-semibold text-text-primary">Reported pins</h2>
+      {reports.length === 0 ? (
+        <p className="mt-2 text-[0.9375rem] text-text-secondary">Nobody has reported a pin.</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {reports.map((report) => (
+            <Report key={report.id} report={report} busy={busy} onAct={onAct} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function useQueue(token: string | null) {
   const [state, setState] = useState<State>({ status: "checking" });
   const refresh = useCallback(() => {
     loadQueue().then(setState, () => setState({ status: "denied" }));
   }, []);
 
   useEffect(() => {
+    if (!token) return;
     let current = true;
     loadQueue().then(
       (next) => current && setState(next),
@@ -107,21 +125,24 @@ function useQueue() {
     return () => {
       current = false;
     };
-  }, []);
+  }, [token]);
 
   return { state, refresh };
 }
 
-/**
- * The moderation queue. Anyone who is not a moderator gets the same answer as
- * somebody visiting a page that does not exist, so the queue does not announce
- * itself.
- */
-export function Queue() {
-  const { state, refresh } = useQueue();
+function SignIn() {
+  return (
+    <div className="max-w-md rounded-sheet bg-bg-surface p-6 shadow-sm">
+      <h2 className="text-lg font-semibold text-text-primary">Sign in to review</h2>
+      <p className="mt-1 mb-4 text-[0.9375rem] text-text-body">Use the address Nikkei Nexus has on its admin list.</p>
+      <SignInForm returnTo={countsPath("/moderate")} />
+    </div>
+  );
+}
+
+function useActions(refresh: () => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const onAct = (action: Action) => {
     setBusy(true);
     setError(null);
@@ -131,7 +152,21 @@ export function Queue() {
       refresh();
     });
   };
+  return { busy, error, onAct };
+}
 
+/**
+ * Events waiting for Nikkei Nexus, then reported pins. Anyone who is not a
+ * moderator gets the same answer as a page that does not exist, so the queue
+ * does not announce itself.
+ */
+export function Queue() {
+  const session = useSession();
+  const token = session.status === "in" ? session.token : null;
+  const { state, refresh } = useQueue(token);
+  const { busy, error, onAct } = useActions(refresh);
+
+  if (session.status === "out") return <SignIn />;
   if (state.status === "checking") return <p className="text-sm text-text-secondary">Checking</p>;
   if (state.status === "denied") return <p className="text-[0.9375rem] text-text-body">This page is not available.</p>;
 
@@ -142,16 +177,8 @@ export function Queue() {
           {error}
         </p>
       ) : null}
-      {state.reports.length === 0 ? (
-        <p className="font-medium text-text-primary">Nothing to review</p>
-      ) : (
-        <ul className="space-y-4">
-          {state.reports.map((report) => (
-            <Report key={report.id} report={report} busy={busy} onAct={onAct} />
-          ))}
-        </ul>
-      )}
-      <BusySenders senders={state.busySenders} onAct={onAct} busy={busy} />
+      <Events events={state.events} onAct={onAct} busy={busy} />
+      <Reports reports={state.reports} onAct={onAct} busy={busy} />
     </>
   );
 }

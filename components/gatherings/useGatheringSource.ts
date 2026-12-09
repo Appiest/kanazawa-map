@@ -14,13 +14,17 @@ function toCollection(gatherings: Gathering[]): GeoJSON.FeatureCollection<GeoJSO
       type: "Feature",
       id: gathering.seq,
       geometry: { type: "Point", coordinates: [gathering.lng, gathering.lat] },
-      properties: { seq: gathering.seq, title: gathering.title },
+      properties: {
+        seq: gathering.seq,
+        title: gathering.review === "pending" ? `${gathering.title} (waiting for review)` : gathering.title,
+        pending: gathering.review === "pending",
+      },
     })),
   };
 }
 
 /**
- * Gatherings are few and never clustered: each one is a specific invitation,
+ * Events are few and never clustered: each one is a specific invitation,
  * and folding three of them into a number would throw away the only thing that
  * makes them worth looking at.
  */

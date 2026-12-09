@@ -9,8 +9,6 @@ export type OpenReport = {
   pin: { seq: number; displayName: string; neighborhood: string; note: string | null } | null;
 };
 
-export type BusySender = { seq: number; displayName: string; neighborhood: string; messagesToday: number };
-
 type ReportRow = {
   id: string;
   reason: string;
@@ -48,19 +46,6 @@ export async function listOpenReports(accessToken: string): Promise<OpenReport[]
   const { data, error } = await callerClient(accessToken).rpc("moderation_open_reports");
   assertNoDatabaseError(error);
   return ((data ?? []) as ReportRow[]).map(toReport);
-}
-
-type BusyRow = { pin_seq: number; display_name: string; neighborhood: string; messages_today: number };
-
-export async function listBusySenders(accessToken: string): Promise<BusySender[]> {
-  const { data, error } = await callerClient(accessToken).rpc("moderation_busy_senders");
-  assertNoDatabaseError(error);
-  return ((data ?? []) as BusyRow[]).map((row) => ({
-    seq: row.pin_seq,
-    displayName: row.display_name,
-    neighborhood: row.neighborhood,
-    messagesToday: Number(row.messages_today),
-  }));
 }
 
 export async function dismissReport(accessToken: string, reportId: string): Promise<void> {

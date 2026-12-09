@@ -17,7 +17,6 @@ import { KeyboardPins } from "./KeyboardPins";
 import { InterestFilterButton, InterestFilterPanel } from "./InterestFilter";
 import { MapHeader, type MapHeading } from "./MapHeader";
 import { PinCard } from "./PinCard";
-import type { Viewer } from "./PinContact";
 import { SELECTED_LAYER_ID, selectionFilter } from "./pin-layers";
 import { useMapInstance } from "./useMapInstance";
 import { usePinInteractions } from "./usePinInteractions";
@@ -71,19 +70,6 @@ function useOpenPin(mySeq: number | null, canManage: boolean) {
   );
   const dismiss = useCallback(() => setSelected(null), []);
   return { selected, openPin, dismiss, managing, setManaging };
-}
-
-/** Who is looking at the card, and where "Sign in" takes them. The embed offers no sign-in on the card. */
-function cardViewer(variant: MapVariant, signedIn: boolean, ownSeq: number | null, dismiss: () => void): Viewer {
-  if (variant.kind === "embed") return { signedIn, ownSeq, onSignIn: null };
-  return {
-    signedIn,
-    ownSeq,
-    onSignIn: () => {
-      dismiss();
-      variant.signIn.open();
-    },
-  };
 }
 
 type ControlsProps = Omit<React.ComponentProps<typeof FullMapControls>, "signIn"> & {
@@ -154,7 +140,7 @@ export default function MapCanvas({ anchors, shown, session, variant }: Props) {
       <PinCard
         detail={state}
         contact={contact}
-        viewer={cardViewer(variant, token !== null, mySeq, dismiss)}
+        signedIn={token !== null}
         onClose={dismiss}
       />
       <MapControls

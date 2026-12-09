@@ -1,6 +1,6 @@
 import type { FilterSpecification, LayerSpecification } from "maplibre-gl";
 import { ANCHOR_SOURCE_ID, GATHERING_SOURCE_ID, PIN_SOURCE_ID } from "@/lib/config";
-import { CLUSTER_COUNT_RISE } from "@/styles/markers";
+import { CLUSTER_COUNT_RISE, MAP_MARKER_SCALE } from "@/styles/markers";
 import { hexOf } from "@/styles/palette";
 
 export const PIN_LAYER_ID = "pins-single";
@@ -38,7 +38,7 @@ export const anchorLayer: LayerSpecification = {
   },
   paint: {
     "text-color": hexOf("ink", 700),
-    "text-halo-color": hexOf("land", 100),
+    "text-halo-color": hexOf("land", 50),
     "text-halo-width": 1.6,
     "text-halo-blur": 0.6,
   },
@@ -62,8 +62,9 @@ export const gatheringLayer: LayerSpecification = {
     "text-max-width": 9,
   },
   paint: {
+    "icon-opacity": ["case", ["boolean", ["get", "pending"], false], 0.5, 1],
     "text-color": hexOf("clay", 700),
-    "text-halo-color": hexOf("land", 100),
+    "text-halo-color": hexOf("land", 50),
     "text-halo-width": 1.6,
     "text-halo-blur": 0.6,
   },
@@ -82,7 +83,7 @@ export const clusterLayer: LayerSpecification = {
     "text-font": LABEL_FONT,
     "text-size": COUNT_SIZE,
     // Sits on the front tag of the handful, not below the stakes. Offsets are in ems.
-    "text-offset": [0, -CLUSTER_COUNT_RISE / COUNT_SIZE],
+    "text-offset": [0, -(CLUSTER_COUNT_RISE * MAP_MARKER_SCALE) / COUNT_SIZE],
     "text-anchor": "center",
     "text-allow-overlap": true,
   },

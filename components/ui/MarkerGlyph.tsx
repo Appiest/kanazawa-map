@@ -1,4 +1,19 @@
-import { MARKERS, type MarkerKind } from "@/styles/markers";
+import { MARKERS, type MarkerKind, type MarkerPart } from "@/styles/markers";
+
+/** A marker's parts as SVG paths, for anything that draws one inline. */
+export function MarkerPaths({ parts }: { parts: readonly MarkerPart[] }) {
+  return parts.map((part, index) => (
+    <path
+      key={`${index}-${part.d}`}
+      d={part.d}
+      fill={part.fill ?? "none"}
+      stroke={part.stroke}
+      strokeWidth={part.width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ));
+}
 
 /** A map marker at the size of a line of text, for legends and lists. */
 export function MarkerGlyph({ kind, height = 22, className = "" }: { kind: MarkerKind; height?: number; className?: string }) {
@@ -11,9 +26,7 @@ export function MarkerGlyph({ kind, height = 22, className = "" }: { kind: Marke
       className={`shrink-0 ${className}`}
       aria-hidden
     >
-      {shape.parts.map((part) => (
-        <path key={part.d} d={part.d} fill={part.fill} />
-      ))}
+      <MarkerPaths parts={shape.parts} />
     </svg>
   );
 }

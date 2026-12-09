@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { SITE } from "@/lib/content";
+import { SakuraBranch } from "./Sakura";
 
 type Props = {
   children: ReactNode;
@@ -34,7 +35,8 @@ function BackToHost() {
  */
 export function SiteFrame({ children, footer, fit }: Props) {
   return (
-    <div className={`flex flex-col bg-frame ${FIT[fit].outer}`}>
+    <div className={`relative flex flex-col bg-frame ${FIT[fit].outer}`}>
+      <SakuraBranch className="pointer-events-none absolute top-0 -right-2 z-30 w-40 sm:w-60" />
       <header className="relative flex h-12 shrink-0 items-center justify-center px-4 sm:h-14">
         <BackToHost />
         <span className="text-lg font-semibold text-frame-text sm:text-xl">{SITE.host.name}</span>

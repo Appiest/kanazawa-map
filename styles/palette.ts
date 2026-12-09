@@ -88,13 +88,14 @@ type RampSpec = { hue: number; maxChroma: number; steps: readonly Step[] };
  */
 const RAMPS = {
   paper: { hue: 87.6, maxChroma: 0.016, steps: [50, 100, 200, 300, 400, 500, 600, 650, 700, 800, 900, 950] },
-  green: { hue: 158, maxChroma: 0.118, steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] },
-  clay: { hue: 35, maxChroma: 0.145, steps: [500, 700] },
+  green: { hue: 158, maxChroma: 0.118, steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] },
+  /** Events. A vermilion, the colour of a shrine gate and a paper lantern. */
+  clay: { hue: 35, maxChroma: 0.145, steps: [300, 500, 600, 700, 800, 900] },
   /**
    * The website's navy, measured from the Nikkei Nexus brand color #1c2951.
    * The band around the map uses the same step, so the two read as one place.
    */
-  brand: { hue: 268, maxChroma: 0.121, steps: [800, 900, 950] },
+  brand: { hue: 268, maxChroma: 0.121, steps: [600, 700, 800, 900, 950] },
   /** The brand gold, measured from #947d47. The calm accent on the website. */
   gold: { hue: 87, maxChroma: 0.085, steps: [300, 400, 600, 700] },
   /** The brand's bright orange, measured from #ffaa3e. Used as light: a highlighted word or a glow, never a fill. */
@@ -103,9 +104,16 @@ const RAMPS = {
   /** The map's printing ink: the brand navy with most of its colour taken out, for labels and borders. */
   ink: { hue: 268, maxChroma: 0.05, steps: [500, 600, 700, 800, 900] },
   land: { hue: 82, maxChroma: 0.042, steps: [50, 100, 200, 300, 400, 500] },
-  /** A blue pulled toward the navy, so the sea and the frame around the map agree. */
-  water: { hue: 250, maxChroma: 0.07, steps: [100, 200, 300, 400, 500, 600, 700] },
-  sage: { hue: 125, maxChroma: 0.069, steps: [100, 200, 300, 400] },
+  /**
+   * A clear sky blue, the colour of the sea in an illustrated guide map. It is
+   * still a step toward the navy, so the sea and the frame around the map agree.
+   */
+  water: { hue: 238, maxChroma: 0.11, steps: [100, 200, 300, 400, 500, 600, 700] },
+  sage: { hue: 135, maxChroma: 0.095, steps: [100, 200, 300, 400] },
+  /** Cherry bark, for the branch that frames the map. */
+  bark: { hue: 42, maxChroma: 0.075, steps: [600, 800, 900] },
+  /** Cherry blossom, for the branch that frames the map, its petals and the blush on a tag. */
+  sakura: { hue: 4, maxChroma: 0.13, steps: [50, 100, 200, 300, 400, 500, 700] },
   sand: { hue: 75, maxChroma: 0.107, steps: [200, 300] },
 } as const satisfies Record<string, RampSpec>;
 

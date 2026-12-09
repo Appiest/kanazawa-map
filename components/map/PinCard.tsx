@@ -8,7 +8,7 @@ import type { HandlesState } from "@/lib/contact/usePinHandles";
 import type { PinDetail } from "@/lib/pins/types";
 import { labelFor } from "@/lib/interests";
 import { ConnectionLine } from "@/components/ui/ConnectionLine";
-import { PinContact, type Viewer } from "./PinContact";
+import { PinLinks } from "./PinLinks";
 import { ReportPin } from "./ReportPin";
 
 type DetailState =
@@ -17,7 +17,7 @@ type DetailState =
   | { status: "ready"; pin: PinDetail }
   | { status: "error"; message: string };
 
-function CardBody({ detail, contact, viewer }: { detail: DetailState; contact: HandlesState; viewer: Viewer }) {
+function CardBody({ detail, contact, signedIn }: { detail: DetailState; contact: HandlesState; signedIn: boolean }) {
   if (detail.status === "loading") {
     return (
       <div className="space-y-2" aria-hidden>
@@ -64,8 +64,8 @@ function CardBody({ detail, contact, viewer }: { detail: DetailState; contact: H
           ))}
         </ul>
       ) : null}
-      <PinContact seq={pin.seq} name={pin.displayName} state={contact} viewer={viewer} />
-      {viewer.signedIn ? <ReportPin pin={pin} /> : null}
+      <PinLinks state={contact} />
+      {signedIn ? <ReportPin pin={pin} /> : null}
     </>
   );
 }
@@ -73,12 +73,12 @@ function CardBody({ detail, contact, viewer }: { detail: DetailState; contact: H
 export function PinCard({
   detail,
   contact,
-  viewer,
+  signedIn,
   onClose,
 }: {
   detail: DetailState;
   contact: HandlesState;
-  viewer: Viewer;
+  signedIn: boolean;
   onClose: () => void;
 }) {
   return (
@@ -91,7 +91,7 @@ export function PinCard({
               <XIcon size={18} weight="regular" aria-hidden />
             </Button>
           </div>
-          <CardBody detail={detail} contact={contact} viewer={viewer} />
+          <CardBody detail={detail} contact={contact} signedIn={signedIn} />
         </Panel>
       ) : null}
     </AnimatePresence>

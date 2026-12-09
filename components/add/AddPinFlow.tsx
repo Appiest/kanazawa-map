@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { Panel } from "@/components/ui/Panel";
 import { useEscapeKey } from "@/lib/useEscapeKey";
-import { PlacementGhost } from "./PlacementGhost";
 import { ConnectionStep, DescribeStep, DoneStep, InterestsStep, PlacementStep } from "./steps";
 import { useAddPin, type AddPinFlowState, type Step } from "./useAddPin";
 
@@ -33,7 +32,7 @@ function stepViews(flow: AddPinFlowState, close: () => void): Record<OpenStep, R
     connecting: (
       <ConnectionStep
         selected={flow.details.connections}
-        onToggle={flow.toggleConnection}
+        onChange={flow.setConnections}
         onBack={() => flow.goTo("placing")}
         onNext={() => flow.goTo("describing")}
       />
@@ -82,20 +81,17 @@ export function AddPinFlow({ map, onPlanted, onClose }: Props) {
   if (flow.step === "closed") return null;
 
   return (
-    <>
-      {flow.step === "placing" ? <PlacementGhost /> : null}
-      <Panel label={LABELS[flow.step]} focusKey={flow.step}>
-        {/* Keyed so each step fades in on mount. No exit animation, because a
-            step must never wait on one finishing to become visible. */}
-        <motion.div
-          key={flow.step}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.12 }}
-        >
-          {stepViews(flow, close)[flow.step]}
-        </motion.div>
-      </Panel>
-    </>
+    <Panel label={LABELS[flow.step]} focusKey={flow.step}>
+      {/* Keyed so each step fades in on mount. No exit animation, because a
+          step must never wait on one finishing to become visible. */}
+      <motion.div
+        key={flow.step}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.12 }}
+      >
+        {stepViews(flow, close)[flow.step]}
+      </motion.div>
+    </Panel>
   );
 }

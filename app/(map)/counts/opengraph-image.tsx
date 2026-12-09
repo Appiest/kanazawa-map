@@ -50,7 +50,7 @@ export default async function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <div style={{ fontSize: 76, color: hexOf("paper", 900), letterSpacing: -1 }}>{APP_NAME}</div>
           <div style={{ fontSize: 34, color: hexOf("paper", 650), marginTop: 10 }}>
-            {SITE.tagline}
+            {SITE.motto}
           </div>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { paperTheme } from "./paper-theme";
 import { hexOf } from "./palette";
 
 /** Labels the paper survey drops so the pins own the screen. */
-const SUPPRESSED_LAYERS = new Set(["pois", "roads_labels_minor", "buildings_labels"]);
+const SUPPRESSED_LAYERS = new Set(["pois", "roads_labels_minor", "buildings_labels", "roads_taxiway", "roads_runway"]);
 
 /**
  * Protomaps sets country, region, subplace and ocean labels in uppercase.
@@ -27,7 +27,9 @@ const fadeIn = (from: number, to: number): ExpressionSpecification => ["interpol
 const ROAD_ARRIVAL: [RegExp, { from: number; to: number }][] = [
   [/^roads(_bridges|_tunnels)?_highway/, { from: 5.5, to: 7.5 }],
   [/^roads(_bridges|_tunnels)?_major/, { from: 7.5, to: 9.5 }],
-  [/^roads_rail$/, { from: 8.5, to: 10 }],
+  [/^roads(_bridges|_tunnels)?_(minor|link)(?!_service)/, { from: 12.5, to: 14 }],
+  [/^roads(_bridges|_tunnels)?_(other|minor_service)/, { from: 15, to: 16.5 }],
+  [/^roads_rail$/, { from: 10, to: 12 }],
 ];
 
 function arrivingLate(layer: LayerSpecification): LayerSpecification {
@@ -104,6 +106,32 @@ function withShore(layers: LayerSpecification[]): LayerSpecification[] {
   return [...layers.slice(0, water + 1), ...shoreLayers(), ...layers.slice(water + 1)];
 }
 
+/**
+ * Seen from far out, the open sea carries seigaiha waves, the way an
+ * illustrated map fills its oceans. They fade as the view closes in on a
+ * city, where the sea is a strip of coast and a pattern would only be noise.
+ */
+function waveLayer(): LayerSpecification {
+  return {
+    id: "water_waves",
+    type: "fill",
+    source: BASEMAP_SOURCE_ID,
+    "source-layer": "water",
+    filter: OPEN_SEA,
+    maxzoom: 9,
+    paint: {
+      "fill-pattern": "seigaiha",
+      "fill-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.85, 6.5, 0.55, 8.5, 0],
+    },
+  };
+}
+
+/** The waves sit straight on the water, under the shore line. */
+function withWaves(layers: LayerSpecification[]): LayerSpecification[] {
+  const water = layers.findIndex((layer) => layer.id === "water");
+  return [...layers.slice(0, water + 1), waveLayer(), ...layers.slice(water + 1)];
+}
+
 export function buildMapStyle(): StyleSpecification {
   const basemapLayers = layersWithCustomTheme(BASEMAP_SOURCE_ID, paperTheme, "en")
     .filter((layer) => !SUPPRESSED_LAYERS.has(layer.id))
@@ -124,8 +152,8 @@ export function buildMapStyle(): StyleSpecification {
       },
     },
     layers: [
-      { id: "land", type: "background", paint: { "background-color": hexOf("land", 100) } },
-      ...withShore(basemapLayers),
+      { id: "land", type: "background", paint: { "background-color": hexOf("land", 50) } },
+      ...withWaves(withShore(basemapLayers)),
     ],
   };
 }

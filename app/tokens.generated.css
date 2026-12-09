@@ -22,8 +22,15 @@
   --color-green-700: oklch(0.487 0.1109 158); /* #097247 */
   --color-green-800: oklch(0.384 0.0879 158); /* #045131 */
   --color-green-900: oklch(0.286 0.0664 158); /* #01341d */
+  --color-green-950: oklch(0.205 0.0494 158); /* #001e0e */
+  --color-clay-300: oklch(0.882 0.0618 35); /* #fecabd */
   --color-clay-500: oklch(0.7 0.1334 35); /* #e47d64 */
+  --color-clay-600: oklch(0.596 0.1450 35); /* #c6593f */
   --color-clay-700: oklch(0.487 0.1363 35); /* #9e3b23 */
+  --color-clay-800: oklch(0.384 0.1160 35); /* #752511 */
+  --color-clay-900: oklch(0.286 0.0899 35); /* #4d1406 */
+  --color-brand-600: oklch(0.596 0.1210 268); /* #607bc7 */
+  --color-brand-700: oklch(0.487 0.1137 268); /* #445ba0 */
   --color-brand-800: oklch(0.384 0.0968 268); /* #2d3f77 */
   --color-brand-900: oklch(0.286 0.0750 268); /* #1a274f */
   --color-brand-950: oklch(0.205 0.0544 268); /* #0d1530 */
@@ -43,17 +50,27 @@
   --color-land-300: oklch(0.882 0.0231 82); /* #e0d7c7 */
   --color-land-400: oklch(0.8 0.0315 82); /* #c8bca7 */
   --color-land-500: oklch(0.7 0.0386 82); /* #ab9d84 */
-  --color-water-100: oklch(0.9585 0.0199 250); /* #e8f3ff */
-  --color-water-200: oklch(0.928 0.0294 250); /* #d9e9fb */
-  --color-water-300: oklch(0.882 0.0385 250); /* #c6dbf1 */
-  --color-water-400: oklch(0.8 0.0525 250); /* #a5c1df */
-  --color-water-500: oklch(0.7 0.0644 250); /* #80a2c6 */
-  --color-water-600: oklch(0.596 0.0700 250); /* #5f82a8 */
-  --color-water-700: oklch(0.487 0.0658 250); /* #426284 */
-  --color-sage-100: oklch(0.9585 0.0235 125); /* #edf4e3 */
-  --color-sage-200: oklch(0.928 0.0290 125); /* #e3ebd6 */
-  --color-sage-300: oklch(0.882 0.0380 125); /* #d2ddc2 */
-  --color-sage-400: oklch(0.8 0.0518 125); /* #b6c4a0 */
+  --color-water-100: oklch(0.9585 0.0219 238); /* #e4f4ff */
+  --color-water-200: oklch(0.928 0.0383 238); /* #d1ecfe */
+  --color-water-300: oklch(0.882 0.0605 238); /* #b4dffc */
+  --color-water-400: oklch(0.8 0.0825 238); /* #8bc6ed */
+  --color-water-500: oklch(0.7 0.1012 238); /* #5da7d6 */
+  --color-water-600: oklch(0.596 0.1100 238); /* #3288b9 */
+  --color-water-700: oklch(0.487 0.1034 238); /* #0e6793 */
+  --color-sage-100: oklch(0.9585 0.0323 135); /* #e8f7e1 */
+  --color-sage-200: oklch(0.928 0.0399 135); /* #dceed3 */
+  --color-sage-300: oklch(0.882 0.0523 135); /* #cae0be */
+  --color-sage-400: oklch(0.8 0.0713 135); /* #aac99a */
+  --color-bark-600: oklch(0.596 0.0750 42); /* #a6705b */
+  --color-bark-800: oklch(0.384 0.0600 42); /* #5e3829 */
+  --color-bark-900: oklch(0.286 0.0465 42); /* #3e2217 */
+  --color-sakura-50: oklch(0.985 0.0075 4); /* #fff8f9 */
+  --color-sakura-100: oklch(0.9585 0.0210 4); /* #ffecf0 */
+  --color-sakura-200: oklch(0.928 0.0374 4); /* #fedde4 */
+  --color-sakura-300: oklch(0.882 0.0639 4); /* #fec7d3 */
+  --color-sakura-400: oklch(0.8 0.0975 4); /* #f4a3b6 */
+  --color-sakura-500: oklch(0.7 0.1196 4); /* #dc7d96 */
+  --color-sakura-700: oklch(0.487 0.1222 4); /* #963d57 */
   --color-sand-200: oklch(0.928 0.0449 75); /* #f9e4c7 */
   --color-sand-300: oklch(0.882 0.0589 75); /* #efd3ae */
 }

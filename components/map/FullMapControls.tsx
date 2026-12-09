@@ -12,6 +12,7 @@ import type { NewGathering } from "@/lib/gatherings/repository";
 import type { useMyPin } from "@/lib/pins/useMyPin";
 import { JoinInvite } from "./JoinInvite";
 import { MapDock } from "./MapDock";
+import { ShareButton } from "./ShareButton";
 import { usePlaceOnArrival } from "./usePlaceOnArrival";
 import type { SignInControl } from "./useSignIn";
 
@@ -46,19 +47,20 @@ function SignedOut({ signIn, onOpenPanel, cardOpen }: Pick<Props, "signIn" | "on
 
 type DockProps = { hasPin: boolean; onPin: () => void; onGathering: () => void };
 
-/** Signed in: your own tag first, then a gathering. */
+/** Signed in: your own tag first, then an event, then a link to pass on. */
 function SignedInDock({ hasPin, onPin, onGathering }: DockProps) {
   return (
     <MapDock label="Your actions">
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <Button variant="brand" onClick={onPin}>
           <MapPinIcon size={18} weight="fill" aria-hidden />
           {hasPin ? "Your pin" : "Place your tag"}
         </Button>
         <Button variant="quiet" onClick={onGathering} className="h-11 px-4 text-base">
           <CalendarPlusIcon size={18} aria-hidden />
-          Post a gathering
+          Post an event
         </Button>
+        <ShareButton className="h-11 px-4 text-base" />
       </div>
     </MapDock>
   );
