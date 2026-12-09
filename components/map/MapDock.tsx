@@ -18,7 +18,7 @@ export function MapDock({ children, label }: { children: ReactNode; label: strin
         role="group"
         aria-label={label}
         data-touch-target
-        className="pointer-events-auto w-full max-w-max rounded-sheet bg-bg-surface p-2 shadow-xl"
+        className="pointer-events-auto w-full max-w-max storybook-sheet p-2.5"
       >
         {children}
       </motion.div>

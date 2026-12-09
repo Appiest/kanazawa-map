@@ -57,7 +57,7 @@
   --color-map-label-halo: var(--color-paper-100);
   --color-map-anchor: var(--color-paper-600);
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-storybook), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   /* The website's two faces, from the Nikkei Nexus mark: Times New Roman for
      names and headings, Avenir for everything read. app/site-fonts.css says
      where each comes from. The map keeps Archivo, which its labels are built in. */
@@ -82,6 +82,8 @@
   --radius-tag: 2px;
   --radius-control: 8px;
   --radius-sheet: 14px;
+  /* The map's floating paper: rounder than the website's sheets, like a page of a picture book. */
+  --radius-bubble: 1.75rem;
 
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
@@ -92,6 +94,13 @@
   --animate-deal: deal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
   /* Each petal sets its own duration and delay, so no two fall in step. */
   --animate-petal: petal 16s linear infinite both;
+  /* Each cloud sets its own duration and delay too. */
+  --animate-cloud: cloud 90s linear infinite both;
+
+  @keyframes cloud {
+    from { left: -30%; }
+    to   { left: 105%; }
+  }
 
   @keyframes petal {
     0%   { top: -6%; translate: 0 0; rotate: 0deg; opacity: 0; }
@@ -501,4 +510,44 @@ body {
   inset-inline: -0.75rem;
   position: absolute;
   top: 0.875rem;
+}
+
+/* A storybook button: it stands on a ledge of its own darker colour and sinks
+   onto it when pressed, the way a drawn button is drawn with a side. Each
+   variant sets --ledge. The focus ring is added to the ledge, not swapped for it. */
+@utility puffy {
+  --ledge-depth: 4px;
+  --lift: 0 calc(var(--ledge-depth) + 5px) 12px -6px color-mix(in oklab, var(--color-ink-900) 35%, transparent);
+  box-shadow: 0 var(--ledge-depth) 0 var(--ledge), var(--lift);
+  transition:
+    translate 120ms var(--ease-press),
+    box-shadow 120ms var(--ease-press),
+    background-color 150ms var(--ease-press),
+    color 150ms var(--ease-press);
+
+  &:hover {
+    translate: 0 -1px;
+    box-shadow: 0 calc(var(--ledge-depth) + 1px) 0 var(--ledge), var(--lift);
+  }
+
+  &:active {
+    translate: 0 var(--ledge-depth);
+    box-shadow: 0 0 0 var(--ledge);
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 var(--ledge-depth) 0 var(--ledge),
+      0 0 0 2px var(--color-paper-50);
+  }
+}
+
+/* The paper every map panel is printed on: a thick page with a drawn edge
+   underneath and a soft shadow on the map. */
+@utility storybook-sheet {
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-bubble);
+  box-shadow:
+    0 5px 0 var(--color-paper-300),
+    0 22px 44px -16px color-mix(in oklab, var(--color-ink-900) 45%, transparent);
 }

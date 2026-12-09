@@ -27,8 +27,10 @@ export function MarkerLegend({ shown, onToggle }: { shown: Shown; onToggle: (gro
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(group)}
-              className={`flex h-10 items-center gap-2 rounded-full pr-4 pl-3 text-[0.9375rem] font-medium transition-[background-color,color,scale] duration-150 ease-press active:scale-[0.96] ${
-                on ? "bg-frame-raised text-frame-text" : "text-frame-text-muted line-through hover:bg-frame-raised/50"
+              className={`flex h-10 items-center gap-2 rounded-full pr-4 pl-3 text-[0.9375rem] font-medium ${
+                on
+                  ? "puffy bg-frame-raised text-frame-text [--ledge:var(--color-frame-deep)]"
+                  : "text-frame-text-muted line-through transition-colors hover:bg-frame-raised/50"
               }`}
             >
               <MarkerGlyph

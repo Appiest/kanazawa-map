@@ -88,6 +88,12 @@ function createMap(container: HTMLDivElement, embedded: boolean): MapLibreMap {
     fadeDuration: 120,
   });
   map.touchZoomRotate.disableRotation();
+  // The sea's pattern is asked for by the first tiles, before "load". A tile
+  // laid out without it never gets it, so it is drawn the moment it is asked for.
+  map.setMissingStyleImageResolver((id) => {
+    if (id !== SEIGAIHA_IMAGE || map.hasImage(id)) return;
+    map.addImage(id, renderSeigaiha(pixelRatioOf()), { pixelRatio: pixelRatioOf() });
+  });
   // The top-right corner is the one nothing else uses: the header holds the top
   // left and the dock the bottom edge. The credits sit low enough in it to clear
   // the cherry branch that hangs over the frame.
@@ -111,13 +117,6 @@ export function useMapInstance(container: React.RefObject<HTMLDivElement | null>
 
     const onLoad = () => addPinImages(instance);
     instance.on("load", onLoad);
-    // The sea's pattern is asked for by the style itself, before "load".
-    const onMissingImage = ({ id }: { id: string }) => {
-      if (id === SEIGAIHA_IMAGE && !instance.hasImage(id)) {
-        instance.addImage(id, renderSeigaiha(pixelRatioOf()), { pixelRatio: pixelRatioOf() });
-      }
-    };
-    instance.on("styleimagemissing", onMissingImage);
 
     if (process.env.NODE_ENV === "development") {
       (window as unknown as { __map?: MapLibreMap }).__map = instance;
@@ -125,7 +124,6 @@ export function useMapInstance(container: React.RefObject<HTMLDivElement | null>
 
     return () => {
       instance.off("load", onLoad);
-      instance.off("styleimagemissing", onMissingImage);
       instance.remove();
       mapRef.current = null;
       setMap(null);

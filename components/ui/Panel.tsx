@@ -15,8 +15,8 @@ const SURFACE =
   // Every panel opens where the dock was: centred on the bottom edge, on the
   // map's one axis of attention. On a phone it spans the width. The dock
   // steps aside while a panel is open, so the two never overlap.
-  "pointer-events-auto absolute inset-x-3 bottom-3 z-20 max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-sheet " +
-  "bg-bg-surface p-5 shadow-xl outline-none sm:inset-x-auto sm:bottom-6 sm:left-1/2 sm:w-[25rem] sm:-translate-x-1/2";
+  "pointer-events-auto absolute inset-x-3 bottom-3 z-20 max-h-[calc(100%-1.5rem)] overflow-y-auto storybook-sheet " +
+  "p-5 outline-none sm:inset-x-auto sm:bottom-6 sm:left-1/2 sm:w-[25rem] sm:-translate-x-1/2";
 
 type Props = {
   children: ReactNode;
