@@ -69,7 +69,7 @@ export function SubmitRow({ state, label }: { state: SignupState; label: string 
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="brand" disabled={sending} className="w-full sm:w-auto">
+      <Button type="submit" variant="sitePrimary" disabled={sending} className="w-full sm:w-auto">
         {sending ? <CircleNotchIcon size={18} className="animate-spin" aria-hidden /> : null}
         {label}
       </Button>

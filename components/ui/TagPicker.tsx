@@ -27,10 +27,10 @@ export function TagPicker<Id extends string>({ legend, options, selected, onTogg
           return (
             <label
               key={option.id}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-focus-ring ${
+              className={`puffy inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm has-focus-visible:outline-2 has-focus-visible:outline-focus-ring ${
                 on
-                  ? "bg-bg-inverse text-text-inverse"
-                  : "bg-bg-sunken text-text-body hover:bg-paper-300"
+                  ? "bg-brand-700 text-paper-50 [--ledge:var(--color-brand-950)]"
+                  : "bg-bg-sunken text-text-body [--ledge:var(--color-paper-300)] hover:bg-paper-300"
               }`}
             >
               <input
@@ -41,7 +41,7 @@ export function TagPicker<Id extends string>({ legend, options, selected, onTogg
               />
               {on ? <CheckIcon size={13} weight="bold" aria-hidden /> : null}
               {option.label}
-              {option.detail ? <span className={on ? "text-text-inverse/70" : "text-text-secondary"}>{option.detail}</span> : null}
+              {option.detail ? <span className={on ? "text-paper-50/75" : "text-text-secondary"}>{option.detail}</span> : null}
             </label>
           );
         })}

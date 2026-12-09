@@ -49,10 +49,10 @@ export function InterestFilterButton({ selected, onOpen, onClear }: ButtonProps)
         <button
           type="button"
           onClick={onClear}
-          className="shrink-0 rounded-full bg-bg-surface p-1.5 text-text-secondary shadow-sm hover:text-text-primary"
+          className="puffy size-8 shrink-0 rounded-full bg-bg-surface text-text-secondary [--ledge:var(--color-paper-300)] hover:text-text-primary"
           aria-label="Show everyone again"
         >
-          <XIcon size={14} weight="bold" aria-hidden />
+          <XIcon size={14} weight="bold" aria-hidden className="mx-auto" />
         </button>
       ) : null}
     </div>

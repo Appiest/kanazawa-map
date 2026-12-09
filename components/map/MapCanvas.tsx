@@ -15,6 +15,7 @@ import { EmbedControls } from "./EmbedControls";
 import { FullMapControls } from "./FullMapControls";
 import { KeyboardPins } from "./KeyboardPins";
 import { InterestFilterButton, InterestFilterPanel } from "./InterestFilter";
+import { MapClouds } from "./MapClouds";
 import { MapHeader, type MapHeading } from "./MapHeader";
 import { PinCard } from "./PinCard";
 import { SELECTED_LAYER_ID, selectionFilter } from "./pin-layers";
@@ -124,6 +125,7 @@ export default function MapCanvas({ anchors, shown, session, variant }: Props) {
   return (
     <div className="absolute inset-0 bg-bg-page">
       <div ref={container} className="h-full w-full" />
+      <MapClouds map={map} />
       <div className="map-paper" aria-hidden />
       <MapHeader heading={headingFor(variant)} count={count} visible={shown.people ? visible : null} error={error} ready={layersReady}>
         <InterestFilterButton selected={filter.selected} onClear={filter.clear} onOpen={openFilter} />

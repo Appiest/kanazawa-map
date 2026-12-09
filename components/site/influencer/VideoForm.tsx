@@ -57,7 +57,7 @@ function SendRow({ state, waiting }: { state: UploadState; waiting: boolean }) {
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="brand" disabled={waiting} className="w-full sm:w-auto">
+      <Button type="submit" variant="sitePrimary" disabled={waiting} className="w-full sm:w-auto">
         {waiting ? <CircleNotchIcon size={18} className="animate-spin" aria-hidden /> : <UploadSimpleIcon size={18} weight="bold" aria-hidden />}
         Send my video
       </Button>

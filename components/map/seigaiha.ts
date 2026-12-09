@@ -2,8 +2,12 @@ import { hexOf } from "@/styles/palette";
 
 export const SEIGAIHA_IMAGE = "seigaiha";
 
-/** The radius of one fan, in CSS pixels. The tile is two fans wide and one tall. */
-const FAN = 14;
+/**
+ * The radius of one fan, in CSS pixels. The tile is two fans wide and one
+ * tall, and MapLibre repeats a pattern without seams only when both sides are
+ * a power of two, so this stays one.
+ */
+const FAN = 16;
 const RINGS = [0.78, 0.56, 0.34];
 
 /** One fan: filled with the sea so it covers the fans behind it, then its rings. */
